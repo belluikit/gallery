@@ -34,6 +34,7 @@ func FytablesPage(w bellui.Window) core.CanvasObject {
 		&container.TabItem{Text: "Editing", Content: makeEditingTab()},
 		&container.TabItem{Text: "Selection", Content: makeSelectionTab()},
 		&container.TabItem{Text: "Large Data", Content: makeLargeDataTab()},
+		&container.TabItem{Text: "Reorder", Content: makeReorderTab()},
 	)
 
 	return pageMinSize(1000, 560, tabs)
@@ -544,6 +545,72 @@ func makeLargeDataTab() core.CanvasObject {
 }
 
 // ─── Data Generators ─────────────────────────────────────────────────────
+
+// ─── Tab 10: Reorder ─────────────────────────────────────────────────────
+
+// makeReorderTab moves rows by every input the grid offers (bellui#1512):
+// a mouse drag, a touch on the grip, a touch hold then a drag, Alt+Up and
+// Alt+Down, and a screen reader's Move up and Move down. Sorting or grouping
+// the rows turns moving off, since the grid then decides their order.
+// bellui's release check runs here (bellui#1592).
+func makeReorderTab() core.CanvasObject {
+	data := generateStocks(40)
+	for i, r := range data {
+		r["id"] = i + 1
+	}
+	grid := tables.NewDataGrid(
+		[]*tables.ColumnDef{
+			{ColID: "grip", Width: 36, RowDragHandle: true},
+			{Field: "id", HeaderName: "ID", Type: tables.ColumnNumber, Width: 60},
+			{Field: "symbol", HeaderName: "Symbol", Width: 80},
+			{Field: "name", HeaderName: "Company", Width: 170},
+			{Field: "sector", HeaderName: "Sector", Width: 130},
+			{
+				Field: "price", HeaderName: "Price", Type: tables.ColumnNumber, Width: 90,
+				ValueFormatter: dollarFmt,
+			},
+		},
+		func() int { return len(data) },
+		func(row int) any { return data[row] },
+	)
+	grid.Options.RowDragEnabled = true
+	grid.Options.RowAlternation = true
+
+	moved := widget.NewLabel("Moved: nothing yet.")
+	grid.OnRowMoved = func(from, to int) {
+		r := data[from]
+		data = append(data[:from], data[from+1:]...)
+		data = append(data[:to], append([]map[string]any{r}, data[to:]...)...)
+		moved.SetText(fmt.Sprintf("Moved: ID %d, from place %d to place %d.", r["id"], from+1, to+1))
+	}
+
+	grip := widget.NewCheck("Grip column", func(on bool) {
+		grid.API().SetColumnVisible("grip", on)
+	})
+	grip.SetChecked(true)
+	sorted := widget.NewCheck("Sort by Company", func(on bool) {
+		if on {
+			grid.API().SetSort(tables.SortItem{ColID: "name", Direction: tables.SortAscending})
+		} else {
+			grid.API().ClearSort()
+		}
+	})
+	grouped := widget.NewCheck("Group by Sector", func(on bool) {
+		col := ""
+		if on {
+			col = "sector"
+		}
+		grid.API().SetRowGroupColumn(col)
+	})
+
+	info := widget.NewLabel("Move a row: drag it with the mouse (from the grip while the grip column shows), " +
+		"touch its grip and drag, or hold it and then drag up or down. Alt+Up and Alt+Down " +
+		"(Option on a Mac) move the focused row, and a screen reader offers Move up and Move down. " +
+		"While the rows are sorted or grouped they cannot be moved.")
+	info.Wrapping = bellui.TextWrapWord
+	top := container.NewVBox(info, container.NewHBox(grip, sorted, grouped), moved)
+	return container.NewBorder(top, nil, nil, nil, grid)
+}
 
 func generateStocks(n int) []map[string]any {
 	symbols := []string{"AAPL", "GOOGL", "MSFT", "AMZN", "TSLA", "META", "NVDA", "NFLX", "AMD", "INTC"}
