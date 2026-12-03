@@ -3,9 +3,9 @@ module github.com/belluikit/gallery
 go 1.26.2
 
 require (
-	github.com/belluikit/bellui v1.7.0
-	github.com/belluikit/bellui/x/dag v1.7.0
-	github.com/belluikit/bellui/x/mmedia v1.7.0
+	github.com/belluikit/bellui v1.9.0
+	github.com/belluikit/bellui/x/dag v1.9.0
+	github.com/belluikit/bellui/x/mmedia v1.9.0
 	github.com/belluikit/clair v0.0.0-20261015102354-bff8df2d4219
 	github.com/belluikit/uploader v0.1.0
 )
@@ -16,18 +16,18 @@ require (
 	github.com/belluikit/gl-js v0.2.1 // indirect
 	github.com/belluikit/glfw v1.13.0 // indirect
 	github.com/belluikit/glfw-js v1.0.4 // indirect
-	github.com/belluikit/goffmpeg v0.14.0 // indirect
-	github.com/belluikit/goffmpeg-libs/android_amd64 v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/android_arm v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/android_arm64 v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/darwin_amd64 v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/darwin_arm64 v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/ios_arm64 v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/iossimulator_arm64 v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/linux_amd64 v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/linux_arm64 v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/windows_amd64 v0.10.1 // indirect
-	github.com/belluikit/goffmpeg-libs/windows_arm64 v0.10.1 // indirect
+	github.com/belluikit/goffmpeg v0.15.0 // indirect
+	github.com/belluikit/goffmpeg-libs/android_amd64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/android_arm v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/android_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/darwin_amd64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/darwin_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/ios_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/iossimulator_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/linux_amd64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/linux_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/windows_amd64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/windows_arm64 v0.11.0 // indirect
 	github.com/belluikit/oto/v3 v3.6.0-bellui.1 // indirect
 	github.com/belluikit/systray v1.12.2 // indirect
 	github.com/belluikit/typesetting v0.3.6 // indirect
@@ -48,9 +48,9 @@ require (
 
 require (
 	github.com/RoaringBitmap/roaring/v2 v2.4.5 // indirect
-	github.com/belluikit/bellui/x/charts v1.7.0
-	github.com/belluikit/bellui/x/editor v1.7.0
-	github.com/belluikit/bellui/x/tables v1.7.0
+	github.com/belluikit/bellui/x/charts v1.9.0
+	github.com/belluikit/bellui/x/editor v1.9.0
+	github.com/belluikit/bellui/x/tables v1.9.0
 	github.com/bits-and-blooms/bitset v1.22.0 // indirect
 	github.com/blevesearch/bleve/v2 v2.5.7 // indirect
 	github.com/blevesearch/bleve_index_api v1.2.11 // indirect
