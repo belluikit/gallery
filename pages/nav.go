@@ -9,6 +9,7 @@ import (
 )
 
 // NavigationPage shows Navigation Bar, Rail, Drawer, Tabs, Top/Bottom App Bar.
+// The drawer can be disabled (bellui v1.7.0).
 func NavigationPage(w bellui.Window) core.CanvasObject {
 	// --- Navigation Bar ---
 	navBar := widget.NewNavigationBar([]*widget.NavigationBarItem{
@@ -61,17 +62,7 @@ func NavigationPage(w bellui.Window) core.CanvasObject {
 	tabsCard.Style = widget.CardStyleOutlined
 
 	// --- Navigation Drawer ---
-	drawerCard := widget.NewCard("Navigation Drawer", "Slide-out side panel", container.NewVBox(
-		widget.NewButton("Show Drawer", func() {
-			drawer := widget.NewNavigationDrawer([]*widget.NavigationDrawerItem{
-				{Label: "Home", Icon: theme.HomeIcon()},
-				{Label: "Settings", Icon: theme.SettingsIcon()},
-				{Label: "", IsDivider: true},
-				{Label: "Help", Icon: theme.HelpIcon()},
-			}, func(int) {})
-			drawer.Show(w.Canvas())
-		}),
-	))
+	drawerCard := widget.NewCard("Navigation Drawer", "Slide-out side panel", navDrawerDemo(w))
 	drawerCard.Style = widget.CardStyleOutlined
 
 	// --- Toolbar ---
