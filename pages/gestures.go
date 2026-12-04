@@ -13,8 +13,9 @@ import (
 )
 
 // GesturesPage shows SwipeArea (a card swiped away, and a plain swipe
-// detector), ContextMenu and FABMenu (gallery#38), and the MD3 pressed state
-// on a widget of the gallery's own, built on PressTarget (gallery#49).
+// detector), trackpad scroll phases, pinch and drag speed (bellui v1.7.0),
+// ContextMenu and FABMenu (gallery#38), and the MD3 pressed state on a widget
+// of the gallery's own, built on PressTarget (gallery#49).
 func GesturesPage(w bellui.Window) core.CanvasObject {
 	// --- Swipe card ---
 	cardNo := 1
@@ -25,13 +26,15 @@ func GesturesPage(w bellui.Window) core.CanvasObject {
 	cardStatus := widget.NewLabel("Not swiped yet")
 	swipeCard := widget.NewSwipeArea(makeCard(), nil)
 	swipeCard.Follow = true
+	// Down follows the finger over the widgets below the card, which since
+	// bellui v1.9.0 no longer cover it.
 	swipeCard.Directions = map[widget.SwipeDirection]widget.SwipeCardMode{
-		widget.SwipeUp:   widget.SwipeStay,   // springs back, still reported
-		widget.SwipeDown: widget.SwipeIgnore, // does not move at all
+		widget.SwipeDown: widget.SwipeStay,   // springs back, still reported
+		widget.SwipeUp:   widget.SwipeIgnore, // does not move at all
 	}
 	swipeCard.OnSwiped = func(d widget.SwipeDirection) {
-		if d == widget.SwipeUp {
-			cardStatus.SetText(fmt.Sprintf("Card %d: swiped up, and it sprang back", cardNo))
+		if d == widget.SwipeDown {
+			cardStatus.SetText(fmt.Sprintf("Card %d: swiped down, and it sprang back", cardNo))
 			return
 		}
 		cardStatus.SetText(fmt.Sprintf("Card %d: thrown %s", cardNo, d))
@@ -48,7 +51,7 @@ func GesturesPage(w bellui.Window) core.CanvasObject {
 	swipeCardBox := container.NewGridWrap(geo.NewSize(300, 150), swipeCard)
 	plainBoxRow := container.NewGridWrap(geo.NewSize(300, 80), plain)
 	swipeSection := widget.NewCard("Swipe Area", "Swipes, with a finger or the mouse", container.NewVBox(
-		note("A card that follows the drag. Up springs it back and is only reported; down does nothing."),
+		note("A card that follows the drag. Down carries it over what's below, then springs it back and is only reported; up does nothing."),
 		swipeCardBox, cardStatus,
 		widget.NewSeparator(),
 		note("Without Follow the area stays put and only reports the swipe."),
@@ -128,7 +131,7 @@ func GesturesPage(w bellui.Window) core.CanvasObject {
 		}
 	})
 
-	return container.NewVBox(disable, swipeSection, menuCard, fabCard, pressCard)
+	return container.NewVBox(disable, swipeSection, trackpadCard(), menuCard, fabCard, pressCard)
 }
 
 // swipeHint is a framed area with a hint in the middle, for a swipe to

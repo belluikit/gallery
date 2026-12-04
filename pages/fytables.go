@@ -35,6 +35,7 @@ func FytablesPage(w bellui.Window) core.CanvasObject {
 		&container.TabItem{Text: "Selection", Content: makeSelectionTab()},
 		&container.TabItem{Text: "Large Data", Content: makeLargeDataTab()},
 		&container.TabItem{Text: "Reorder", Content: makeReorderTab()},
+		&container.TabItem{Text: "Swipe", Content: makeSwipeTab()},
 	)
 
 	return pageMinSize(1000, 560, tabs)
@@ -160,24 +161,30 @@ func makeSparklineTab() core.CanvasObject {
 
 // ─── Tab 3: Column Features ──────────────────────────────────────────────
 
+// makeColumnsTab shows pinned columns, a collapsible group, a hidden column,
+// a flex column (Name takes the width the others leave, bellui#1659) and
+// column alignment (Symbol centred, Price as the user picks, bellui#1670).
 func makeColumnsTab() core.CanvasObject {
 	data := generateStocks(100)
 
+	price := &tables.ColumnDef{
+		Field: "price", HeaderName: "Price", Type: tables.ColumnNumber, Width: 90,
+		ValueFormatter: dollarFmt,
+	}
 	grid := tables.NewDataGrid(
 		[]*tables.ColumnDef{
-			{Field: "symbol", HeaderName: "Symbol", Width: 80, Pinned: tables.PinLeft},
+			{Field: "symbol", HeaderName: "Symbol", Width: 80, Pinned: tables.PinLeft, Align: tables.AlignCenter},
 			{
 				HeaderName: "Company Info",
 				ColID:      "company_group",
 				Children: []*tables.ColumnDef{
-					{Field: "name", HeaderName: "Name", Width: 160},
+					// Name takes the width the other columns leave, and no
+					// less than 160.
+					{Field: "name", HeaderName: "Name", Flex: 1, MinWidth: 160},
 					{Field: "sector", HeaderName: "Sector", Width: 120},
 				},
 			},
-			{
-				Field: "price", HeaderName: "Price", Type: tables.ColumnNumber, Width: 90,
-				ValueFormatter: dollarFmt,
-			},
+			price,
 			{
 				Field: "change", HeaderName: "Change %", Type: tables.ColumnNumber, Width: 90,
 				ValueFormatter: pctFmt,
@@ -232,9 +239,27 @@ func makeColumnsTab() core.CanvasObject {
 		grid.API().SizeColumnsToFit()
 	})
 
+	// A column's Align places its cells' text and its header title. Auto
+	// keeps the type's own: numbers at the end.
+	aligns := map[string]tables.ColumnAlign{
+		"Auto":   tables.AlignAuto,
+		"Start":  tables.AlignStart,
+		"Center": tables.AlignCenter,
+		"End":    tables.AlignEnd,
+	}
+	priceAlign := widget.NewSelect([]string{"Auto", "Start", "Center", "End"}, func(s string) {
+		price.Align = aligns[s]
+		grid.ResolveColumns()
+	})
+	priceAlign.SetSelected("Auto")
+
 	toolbar := container.NewHBox(collapseBtn, sectorBtn, pinBtn, fitBtn)
-	info := widget.NewLabel("Symbol pinned left, Volume pinned right. Right-click headers for context menu. Drag header borders to resize.")
-	top := container.NewVBox(info, toolbar)
+	alignBar := container.NewHBox(widget.NewLabel("Price alignment:"), priceAlign)
+	info := note("Symbol is pinned left and centred, Volume pinned right. " +
+		"Name takes the width the other columns leave, never less than 160: resize the window to see it. " +
+		"Drag a header border to resize a column; Name then keeps the width you give it. " +
+		"Right-click a header for its menu.")
+	top := container.NewVBox(info, toolbar, alignBar)
 	return container.NewBorder(top, nil, nil, nil, grid)
 }
 

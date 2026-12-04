@@ -1,7 +1,7 @@
 // Ported from the former fycharts cmd/demo app. Showcases all fycharts capabilities: 21+ chart types organized in
-// 9 tabbed categories (Basic, Financial, Hierarchical, Specialized, Advanced,
-// Drilldown, 3D, Trading, Geo) with interactions, overlays, builder API, dataset,
-// animation, and real-time trading chart features.
+// 10 tabbed categories (Basic, Bars, Financial, Hierarchical, Specialized,
+// Advanced, Drilldown, 3D, Trading, Geo) with interactions, overlays, builder
+// API, dataset, animation, a timeline, and real-time trading chart features.
 package pages
 
 import (
@@ -75,6 +75,35 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	lineChart.OnClick = func(hit interact.HitResult) {
 		fmt.Printf("Clicked %s point %d: %.1f\n", hit.SeriesName, hit.DataIndex, hit.Value.Y)
 	}
+
+	// ── 1b. Smooth stacked areas ──
+	// Features: LineSeries.Smooth, area fill down to the series below
+	months12 := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+	areaFloor := 0.0 // the fill reaches down to the axis's zero
+	areaChart := chart.New(chart.Option{
+		Title:     &chart.Title{Text: "Smooth Areas", SubText: "Smooth · Stacked fill"},
+		Legend:    legend,
+		Tooltip:   &component.TooltipConfig{Trigger: component.TooltipTriggerAxis, Crosshair: component.CrosshairVertical},
+		Animation: true,
+		XAxis:     []axis.Config{{Type: axis.TypeCategory, Data: months12}},
+		YAxis:     []axis.Config{{Type: axis.TypeValue, SplitCount: 5, Min: &areaFloor}},
+		Series: []series.Series{
+			&series.LineSeries{
+				SeriesName: "Desktop",
+				Data:       []float64{42, 45, 40, 38, 35, 31, 29, 30, 36, 41, 46, 50},
+				Smooth:     true,
+				Stack:      "visits",
+				AreaStyle:  &series.AreaStyle{Opacity: 0.35},
+			},
+			&series.LineSeries{
+				SeriesName: "Mobile",
+				Data:       []float64{30, 34, 39, 45, 52, 60, 66, 63, 55, 48, 44, 47},
+				Smooth:     true,
+				Stack:      "visits",
+				AreaStyle:  &series.AreaStyle{Opacity: 0.35},
+			},
+		},
+	})
 
 	// ── 2. Bar chart with drilldown ──
 	// Features: click a bar to drill into monthly data, breadcrumb navigation back
@@ -599,6 +628,8 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 				Data:        []float64{5, 28, 8, 35, 12, 42, 15, 20, 3, 50, 10, 15, 7, 38},
 				SymbolSize:  10,
 				RippleScale: 2.5,
+				// The rings grow and fade while the chart is on screen.
+				AnimateRipple: true,
 			},
 		},
 	})
@@ -787,13 +818,19 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		e := evt.(interact.ZoomChangeEvent)
 		dashedZoom.SetWindow(interact.DataWindow{Start: e.Start, End: e.End})
 	})
+	// RescaleY fits the Y axis to the prices in view when zoomed in; off, it
+	// keeps the range of all of them.
+	fitY := widget.NewCheck("Fit the Y axis to the zoom", func(on bool) {
+		opt := dashedChart.Option()
+		zoom := *opt.DataZoom
+		zoom.RescaleY = on
+		opt.DataZoom = &zoom
+		dashedChart.SetOption(opt)
+	})
+	fitY.SetChecked(true)
 	// On a phone the slider goes below the chart's phoneChartHeight, not
 	// into it, so the chart keeps the height every other chart has.
-	var dashedArea core.CanvasObject = dashedChart
-	if bellui.CurrentDevice().IsMobile() {
-		dashedArea = pageMinSize(0, phoneChartHeight, dashedChart)
-	}
-	dashedWithZoom := container.NewBorder(nil, dashedZoom, nil, nil, dashedArea)
+	dashedWithZoom := container.NewBorder(fitY, dashedZoom, nil, nil, phoneChart(dashedChart))
 
 	// 2. Multi-pane chart group — price + volume synchronized
 	priceChart := chart.New(chart.Option{
@@ -923,12 +960,33 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	drawChart.Events.On(interact.EventDrawingCreated, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
 		drawStatusLabel.Text = fmt.Sprintf("Created: %s", e.DrawingID)
+		if drawChart.DrawingTool() == interact.DrawingToolNone {
+			drawStatusLabel.Text += " — back to Select"
+		}
 		drawStatusLabel.Refresh()
 	})
 	drawChart.Events.On(interact.EventDrawingDeleted, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
 		drawStatusLabel.Text = fmt.Sprintf("Deleted: %s", e.DrawingID)
 		drawStatusLabel.Refresh()
+	})
+	drawChart.Events.On(interact.EventDrawingSelected, func(evt interface{}) {
+		e := evt.(interact.DrawingEvent)
+		drawStatusLabel.Text = fmt.Sprintf("Selected: %s — drag to move", e.DrawingID)
+		drawStatusLabel.Refresh()
+	})
+	// Once, when the user lets go of a drawing they dragged somewhere else.
+	drawChart.Events.On(interact.EventDrawingMoved, func(evt interface{}) {
+		e := evt.(interact.DrawingEvent)
+		drawStatusLabel.Text = fmt.Sprintf("Moved: %s", e.DrawingID)
+		drawStatusLabel.Refresh()
+	})
+	// After one drawing the chart goes back to Select, so the next tap
+	// selects it; KeepDrawingTool leaves the tool on for drawing several.
+	keepTool := widget.NewCheck("Keep the tool after a drawing", func(on bool) {
+		opt := drawChart.Option()
+		opt.KeepDrawingTool = on
+		drawChart.SetOption(opt)
 	})
 
 	// x/charts' own drawing tools: they highlight the active tool and wrap
@@ -950,7 +1008,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		drawArea = pageMinSize(0, 300, drawChart)
 	}
 	drawChartWithTools := container.NewBorder(
-		container.NewVBox(toolButtons, drawStatusLabel),
+		container.NewVBox(toolButtons, keepTool, drawStatusLabel),
 		nil, nil, nil,
 		drawArea,
 	)
@@ -985,7 +1043,8 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		drilldown = charts(barChart) // the tab is as tall as Trading on a phone
 	}
 	tabs := container.NewAppTabs(
-		container.NewTabItem("Basic", charts(lineChart, stackedBarChart, scatterChart, pieChart)),
+		container.NewTabItem("Basic", charts(lineChart, areaChart, scatterChart, pieChart)),
+		container.NewTabItem("Bars", charts(groupedBarChart(), horizontalBarChart(), stackedBarChart, timelineChart())),
 		container.NewTabItem("Financial", charts(candlestickChart, boxplotChart, heatmapChart, parallelChart)),
 		container.NewTabItem("Hierarchical", charts(treemapChart, sunburstChart, sankeyChart, treeChart)),
 		container.NewTabItem("Specialized", charts(radarChart, gaugeChart, funnelChart, graphChart)),

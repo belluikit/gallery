@@ -15,8 +15,9 @@ import (
 )
 
 // moreDialogs shows the dialogs #38 didn't list (gallery#47): the colour
-// picker, simple and advanced, and the three custom dialogs, which take
-// content of the app's own.
+// picker, simple and advanced, the three custom dialogs, which take content
+// of the app's own, a dialog sized as a share of the window with a cap, and
+// one with no title (bellui v1.9.0).
 func moreDialogs(w bellui.Window) core.CanvasObject {
 	status := widget.NewLabel("Nothing chosen yet")
 	status.Wrapping = bellui.TextWrapWord
@@ -86,6 +87,47 @@ func moreDialogs(w bellui.Window) core.CanvasObject {
 		container.NewHBox(container.NewCenter(swatch), container.NewVBox(simple, advanced)),
 		widget.NewSeparator(),
 		custom, confirm, noButtons,
+		widget.NewSeparator(),
+		sizedDialogButton(w), untitledDialogButton(w, status),
 		status,
 	)
+}
+
+// sizedDialogWidth is the share of the window's width the sized dialog asks
+// for, and sizedDialogMax its cap in dp: on a phone it spans most of the
+// screen, on a desktop window it stops at a width that still reads well.
+const (
+	sizedDialogWidth = 0.9
+	sizedDialogMax   = 560
+)
+
+// sizedDialogButton opens a dialog that is a share of the window's width with
+// a cap (SetSizeShare and SetMaxSize, bellui v1.9.0). Resize the window while
+// it is open and it follows.
+func sizedDialogButton(w bellui.Window) *widget.Button {
+	return widget.NewButton("Sized Dialog", func() {
+		text := widget.NewLabel("This dialog is 90% of the window's width, and never wider than 560. " +
+			"Make the window narrower or wider while it is open: the dialog follows.")
+		text.Wrapping = bellui.TextWrapWord
+		d := dialog.NewCustom("What's New", "Close", text, w)
+		d.SetSizeShare(geo.NewSize(sizedDialogWidth, 0))
+		d.SetMaxSize(geo.NewSize(sizedDialogMax, 0))
+		d.Show()
+	})
+}
+
+// untitledDialogButton opens a confirmation with no title: the question is
+// the whole dialog, and since bellui v1.9.0 no blank title row sits above it.
+func untitledDialogButton(w bellui.Window, status *widget.Label) *widget.Button {
+	return widget.NewButton("Dialog Without a Title", func() {
+		dialog.ShowCustomConfirm("", "Delete", "Cancel",
+			widget.NewLabel("Delete Lake at dawn.jpg?"),
+			func(ok bool) {
+				if ok {
+					status.SetText("Photo deleted")
+				} else {
+					status.SetText("Delete cancelled")
+				}
+			}, w)
+	})
 }
