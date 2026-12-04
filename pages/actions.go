@@ -8,7 +8,8 @@ import (
 	"github.com/belluikit/bellui/widget"
 )
 
-// ActionsPage shows Buttons, FAB, Icon Buttons, Segmented Buttons, Button Groups.
+// ActionsPage shows Buttons, FAB, Icon Buttons, Segmented Buttons, Button Groups,
+// and buttons with the theme's share and blocked-contact icons.
 func ActionsPage(_ bellui.Window) core.CanvasObject {
 	// --- Buttons ---
 	buttonsCard := widget.NewCard("Buttons", "5 MD3 button styles", container.NewVBox(
@@ -92,5 +93,5 @@ func ActionsPage(_ bellui.Window) core.CanvasObject {
 	splitCard := widget.NewCard("Split Button", "Primary action + dropdown menu", split)
 	splitCard.Style = widget.CardStyleOutlined
 
-	return container.NewVBox(buttonsCard, fabCard, iconBtnCard, dangerCard, segCard, bgCard, splitCard)
+	return container.NewVBox(buttonsCard, fabCard, iconBtnCard, contactActionsCard(), dangerCard, segCard, bgCard, splitCard)
 }
