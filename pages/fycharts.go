@@ -1,7 +1,7 @@
 // Ported from the former fycharts cmd/demo app. Showcases all fycharts capabilities: 21+ chart types organized in
-// 9 tabbed categories (Basic, Financial, Hierarchical, Specialized, Advanced,
-// Drilldown, 3D, Trading, Geo) with interactions, overlays, builder API, dataset,
-// animation, and real-time trading chart features.
+// 10 tabbed categories (Basic, Bars, Financial, Hierarchical, Specialized,
+// Advanced, Drilldown, 3D, Trading, Geo) with interactions, overlays, builder
+// API, dataset, animation, a timeline, and real-time trading chart features.
 package pages
 
 import (
@@ -75,6 +75,35 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	lineChart.OnClick = func(hit interact.HitResult) {
 		fmt.Printf("Clicked %s point %d: %.1f\n", hit.SeriesName, hit.DataIndex, hit.Value.Y)
 	}
+
+	// ── 1b. Smooth stacked areas ──
+	// Features: LineSeries.Smooth, area fill down to the series below
+	months12 := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+	areaFloor := 0.0 // the fill reaches down to the axis's zero
+	areaChart := chart.New(chart.Option{
+		Title:     &chart.Title{Text: "Smooth Areas", SubText: "Smooth · Stacked fill"},
+		Legend:    legend,
+		Tooltip:   &component.TooltipConfig{Trigger: component.TooltipTriggerAxis, Crosshair: component.CrosshairVertical},
+		Animation: true,
+		XAxis:     []axis.Config{{Type: axis.TypeCategory, Data: months12}},
+		YAxis:     []axis.Config{{Type: axis.TypeValue, SplitCount: 5, Min: &areaFloor}},
+		Series: []series.Series{
+			&series.LineSeries{
+				SeriesName: "Desktop",
+				Data:       []float64{42, 45, 40, 38, 35, 31, 29, 30, 36, 41, 46, 50},
+				Smooth:     true,
+				Stack:      "visits",
+				AreaStyle:  &series.AreaStyle{Opacity: 0.35},
+			},
+			&series.LineSeries{
+				SeriesName: "Mobile",
+				Data:       []float64{30, 34, 39, 45, 52, 60, 66, 63, 55, 48, 44, 47},
+				Smooth:     true,
+				Stack:      "visits",
+				AreaStyle:  &series.AreaStyle{Opacity: 0.35},
+			},
+		},
+	})
 
 	// ── 2. Bar chart with drilldown ──
 	// Features: click a bar to drill into monthly data, breadcrumb navigation back
@@ -985,7 +1014,8 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		drilldown = charts(barChart) // the tab is as tall as Trading on a phone
 	}
 	tabs := container.NewAppTabs(
-		container.NewTabItem("Basic", charts(lineChart, stackedBarChart, scatterChart, pieChart)),
+		container.NewTabItem("Basic", charts(lineChart, areaChart, scatterChart, pieChart)),
+		container.NewTabItem("Bars", charts(groupedBarChart(), horizontalBarChart(), stackedBarChart, timelineChart())),
 		container.NewTabItem("Financial", charts(candlestickChart, boxplotChart, heatmapChart, parallelChart)),
 		container.NewTabItem("Hierarchical", charts(treemapChart, sunburstChart, sankeyChart, treeChart)),
 		container.NewTabItem("Specialized", charts(radarChart, gaugeChart, funnelChart, graphChart)),
