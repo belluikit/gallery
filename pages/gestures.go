@@ -13,8 +13,9 @@ import (
 )
 
 // GesturesPage shows SwipeArea (a card swiped away, and a plain swipe
-// detector), ContextMenu and FABMenu (gallery#38), and the MD3 pressed state
-// on a widget of the gallery's own, built on PressTarget (gallery#49).
+// detector), trackpad scroll phases, pinch and drag speed (bellui v1.7.0),
+// ContextMenu and FABMenu (gallery#38), and the MD3 pressed state on a widget
+// of the gallery's own, built on PressTarget (gallery#49).
 func GesturesPage(w bellui.Window) core.CanvasObject {
 	// --- Swipe card ---
 	cardNo := 1
@@ -130,7 +131,7 @@ func GesturesPage(w bellui.Window) core.CanvasObject {
 		}
 	})
 
-	return container.NewVBox(disable, swipeSection, menuCard, fabCard, pressCard)
+	return container.NewVBox(disable, swipeSection, trackpadCard(), menuCard, fabCard, pressCard)
 }
 
 // swipeHint is a framed area with a hint in the middle, for a swipe to
