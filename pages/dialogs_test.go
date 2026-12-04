@@ -129,3 +129,74 @@ func TestMoreDialogs(t *testing.T) {
 		t.Error("choosing Link leaves the dialog open")
 	}
 }
+
+// The Sized Dialog is 90% of the window's width, capped at 560: the cap on a
+// desktop window, the share on a phone (bellui v1.9.0's SetSizeShare and
+// SetMaxSize). The untitled dialog reports its answer.
+func TestSizedAndUntitledDialogs(t *testing.T) {
+	test.NewTempApp(t)
+	for _, window := range []float32{900, phoneWidth} {
+		w := test.NewTempWindow(t, nil)
+		page := pages.CommunicationPage(w)
+		w.SetContent(page)
+		w.Resize(geo.NewSize(window, page.MinSize().Height))
+		// The share is of the usable area, inside the window's padding.
+		_, area := w.Canvas().InteractiveArea()
+		want := min(0.9*area.Width, 560)
+
+		var sized, untitled *widget.Button
+		var status *widget.Label
+		walk(page, func(o core.CanvasObject) {
+			switch v := o.(type) {
+			case *widget.Button:
+				switch v.Text {
+				case "Sized Dialog":
+					sized = v
+				case "Dialog Without a Title":
+					untitled = v
+				}
+			case *widget.Label:
+				if v.Text == "Nothing chosen yet" {
+					status = v
+				}
+			}
+		})
+		if sized == nil || untitled == nil || status == nil {
+			t.Fatalf("sized button %v, untitled button %v, status %v", sized != nil, untitled != nil, status != nil)
+		}
+
+		test.Tap(sized)
+		pop, ok := w.Canvas().Overlays().Top().(*widget.PopUp)
+		if !ok {
+			t.Fatalf("%v-wide window: Sized Dialog shows %T, not a pop-up", window, w.Canvas().Overlays().Top())
+		}
+		if got := pop.Content.Size().Width; got < want-1 || got > want+1 {
+			t.Errorf("%v-wide window: the sized dialog is %v wide, want %v", window, got, want)
+		}
+		var closeButton *widget.Button
+		walk(pop, func(o core.CanvasObject) {
+			if b, ok := o.(*widget.Button); ok && b.Text == "Close" {
+				closeButton = b
+			}
+		})
+		if closeButton == nil {
+			t.Fatal("the sized dialog has no Close button")
+		}
+		test.Tap(closeButton)
+
+		test.Tap(untitled)
+		var del *widget.Button
+		walk(w.Canvas().Overlays().Top(), func(o core.CanvasObject) {
+			if b, ok := o.(*widget.Button); ok && b.Text == "Delete" {
+				del = b
+			}
+		})
+		if del == nil {
+			t.Fatal("the untitled dialog has no Delete button")
+		}
+		test.Tap(del)
+		if status.Text != "Photo deleted" {
+			t.Errorf("after Delete the status says %q", status.Text)
+		}
+	}
+}
