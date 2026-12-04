@@ -960,12 +960,33 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	drawChart.Events.On(interact.EventDrawingCreated, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
 		drawStatusLabel.Text = fmt.Sprintf("Created: %s", e.DrawingID)
+		if drawChart.DrawingTool() == interact.DrawingToolNone {
+			drawStatusLabel.Text += " — back to Select"
+		}
 		drawStatusLabel.Refresh()
 	})
 	drawChart.Events.On(interact.EventDrawingDeleted, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
 		drawStatusLabel.Text = fmt.Sprintf("Deleted: %s", e.DrawingID)
 		drawStatusLabel.Refresh()
+	})
+	drawChart.Events.On(interact.EventDrawingSelected, func(evt interface{}) {
+		e := evt.(interact.DrawingEvent)
+		drawStatusLabel.Text = fmt.Sprintf("Selected: %s — drag to move", e.DrawingID)
+		drawStatusLabel.Refresh()
+	})
+	// Once, when the user lets go of a drawing they dragged somewhere else.
+	drawChart.Events.On(interact.EventDrawingMoved, func(evt interface{}) {
+		e := evt.(interact.DrawingEvent)
+		drawStatusLabel.Text = fmt.Sprintf("Moved: %s", e.DrawingID)
+		drawStatusLabel.Refresh()
+	})
+	// After one drawing the chart goes back to Select, so the next tap
+	// selects it; KeepDrawingTool leaves the tool on for drawing several.
+	keepTool := widget.NewCheck("Keep the tool after a drawing", func(on bool) {
+		opt := drawChart.Option()
+		opt.KeepDrawingTool = on
+		drawChart.SetOption(opt)
 	})
 
 	// x/charts' own drawing tools: they highlight the active tool and wrap
@@ -987,7 +1008,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		drawArea = pageMinSize(0, 300, drawChart)
 	}
 	drawChartWithTools := container.NewBorder(
-		container.NewVBox(toolButtons, drawStatusLabel),
+		container.NewVBox(toolButtons, keepTool, drawStatusLabel),
 		nil, nil, nil,
 		drawArea,
 	)
