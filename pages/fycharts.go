@@ -628,6 +628,8 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 				Data:        []float64{5, 28, 8, 35, 12, 42, 15, 20, 3, 50, 10, 15, 7, 38},
 				SymbolSize:  10,
 				RippleScale: 2.5,
+				// The rings grow and fade while the chart is on screen.
+				AnimateRipple: true,
 			},
 		},
 	})
