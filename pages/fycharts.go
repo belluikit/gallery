@@ -818,13 +818,19 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		e := evt.(interact.ZoomChangeEvent)
 		dashedZoom.SetWindow(interact.DataWindow{Start: e.Start, End: e.End})
 	})
+	// RescaleY fits the Y axis to the prices in view when zoomed in; off, it
+	// keeps the range of all of them.
+	fitY := widget.NewCheck("Fit the Y axis to the zoom", func(on bool) {
+		opt := dashedChart.Option()
+		zoom := *opt.DataZoom
+		zoom.RescaleY = on
+		opt.DataZoom = &zoom
+		dashedChart.SetOption(opt)
+	})
+	fitY.SetChecked(true)
 	// On a phone the slider goes below the chart's phoneChartHeight, not
 	// into it, so the chart keeps the height every other chart has.
-	var dashedArea core.CanvasObject = dashedChart
-	if bellui.CurrentDevice().IsMobile() {
-		dashedArea = pageMinSize(0, phoneChartHeight, dashedChart)
-	}
-	dashedWithZoom := container.NewBorder(nil, dashedZoom, nil, nil, dashedArea)
+	dashedWithZoom := container.NewBorder(fitY, dashedZoom, nil, nil, phoneChart(dashedChart))
 
 	// 2. Multi-pane chart group — price + volume synchronized
 	priceChart := chart.New(chart.Option{
