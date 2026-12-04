@@ -838,7 +838,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		Legend:   legend,
 		Tooltip:  &component.TooltipConfig{Trigger: component.TooltipTriggerAxis, Crosshair: component.CrosshairVertical},
 		DataZoom: &interact.ZoomConfig{Enabled: true, MinSpan: 0.05, MaxSpan: 1.0, ZoomSensitivity: 0.08},
-		Grid:     &chart.Grid{Left: 50, Right: 20, Top: 50, Bottom: 10},
+		Grid:     &chart.Grid{Left: 50, Right: 20, Top: 50, Bottom: 40}, // the X axis labels; the legend goes below them (#72)
 		XAxis:    []axis.Config{{Type: axis.TypeCategory, Data: []string{"9:30", "9:35", "9:40", "9:45", "9:50", "9:55", "10:00", "10:05", "10:10", "10:15", "10:20", "10:25", "10:30"}}},
 		YAxis:    []axis.Config{{Type: axis.TypeValue, SplitCount: 4}},
 		Series: []series.Series{
