@@ -35,6 +35,7 @@ func FytablesPage(w bellui.Window) core.CanvasObject {
 		&container.TabItem{Text: "Selection", Content: makeSelectionTab()},
 		&container.TabItem{Text: "Large Data", Content: makeLargeDataTab()},
 		&container.TabItem{Text: "Reorder", Content: makeReorderTab()},
+		&container.TabItem{Text: "Swipe", Content: makeSwipeTab()},
 	)
 
 	return pageMinSize(1000, 560, tabs)
