@@ -3,9 +3,9 @@ module github.com/belluikit/gallery
 go 1.26.2
 
 require (
-	github.com/belluikit/bellui v1.16.0
-	github.com/belluikit/bellui/x/dag v1.16.0
-	github.com/belluikit/bellui/x/mmedia v1.16.0
+	github.com/belluikit/bellui v1.17.1
+	github.com/belluikit/bellui/x/dag v1.17.1
+	github.com/belluikit/bellui/x/mmedia v1.17.1
 	github.com/belluikit/clair v0.0.0-20261015102354-bff8df2d4219
 	github.com/belluikit/uploader v0.1.0
 )
@@ -31,8 +31,8 @@ require (
 	github.com/belluikit/oto/v3 v3.6.0-bellui.1 // indirect
 	github.com/belluikit/systray v1.12.2 // indirect
 	github.com/belluikit/typesetting v0.5.0 // indirect
-	github.com/belluikit/webgpu v1.2.4 // indirect
-	github.com/belluikit/webgpu/libs-android v0.0.0-20261111082704-bbaa548a1d45 // indirect
+	github.com/belluikit/webgpu v1.2.5 // indirect
+	github.com/belluikit/webgpu/libs-android v0.0.0-20261213033234-95c5194a77d8 // indirect
 	github.com/belluikit/webgpu/libs-darwin v0.0.0-20261111082641-092cb90d718e // indirect
 	github.com/belluikit/webgpu/libs-ios v0.0.0-20261111082643-f4adf07a4281 // indirect
 	github.com/belluikit/webgpu/libs-linux v0.0.0-20261111082701-57a52ab65675 // indirect
@@ -48,9 +48,9 @@ require (
 
 require (
 	github.com/RoaringBitmap/roaring/v2 v2.4.5 // indirect
-	github.com/belluikit/bellui/x/charts v1.16.0
-	github.com/belluikit/bellui/x/editor v1.16.0
-	github.com/belluikit/bellui/x/tables v1.16.0
+	github.com/belluikit/bellui/x/charts v1.17.1
+	github.com/belluikit/bellui/x/editor v1.17.1
+	github.com/belluikit/bellui/x/tables v1.17.1
 	github.com/bits-and-blooms/bitset v1.22.0 // indirect
 	github.com/blevesearch/bleve/v2 v2.5.7 // indirect
 	github.com/blevesearch/bleve_index_api v1.2.11 // indirect
@@ -88,8 +88,8 @@ require (
 	github.com/yuin/goldmark v1.8.5 // indirect
 	go.etcd.io/bbolt v1.4.0 // indirect
 	golang.org/x/image v0.44.0 // indirect
-	golang.org/x/net v0.57.0 // indirect
-	golang.org/x/sys v0.47.0 // indirect
-	golang.org/x/text v0.40.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
