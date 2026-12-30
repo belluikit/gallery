@@ -1,4 +1,4 @@
-//go:build ignore && !android && !js
+//go:build !android && !js
 
 package pages
 

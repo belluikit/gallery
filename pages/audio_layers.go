@@ -1,4 +1,4 @@
-//go:build ignore && !js
+//go:build !js
 
 package pages
 

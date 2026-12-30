@@ -1,5 +1,3 @@
-//go:build ignore
-
 package pages
 
 import (
@@ -29,9 +27,9 @@ func reorderTabParts(t *testing.T, tab core.CanvasObject) (*tables.DataGrid, *wi
 				moved = w
 			}
 		case *widget.Check:
-			checks[w.Text] = w
+			checks[w.Text()] = w
 		case *bellui.Container:
-			for _, c := range w.Objects {
+			for _, c := range w.Objects() {
 				walk(c)
 			}
 		}

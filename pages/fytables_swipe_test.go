@@ -1,5 +1,3 @@
-//go:build ignore
-
 package pages
 
 import (
@@ -34,7 +32,7 @@ func swipeTabParts(t *testing.T, tab core.CanvasObject) (*tables.DataGrid, *widg
 				restore = w
 			}
 		case *bellui.Container:
-			for _, c := range w.Objects {
+			for _, c := range w.Objects() {
 				walk(c)
 			}
 		}

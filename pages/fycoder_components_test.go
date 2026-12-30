@@ -1,4 +1,4 @@
-//go:build ignore && !android
+//go:build !android
 
 package pages
 
@@ -24,9 +24,9 @@ func TestFycoderGutterShowsTheDiagnostics(t *testing.T) {
 	w := test.NewTempWindow(t, nil)
 	ed := fycoderEditor(t, FycoderPage(w))
 
-	gutter, ok := ed.Gutter.(*xeditor.CompositeGutter)
+	gutter, ok := ed.Gutter().(*xeditor.CompositeGutter)
 	if !ok {
-		t.Fatalf("the editor's gutter is a %T, not a composite", ed.Gutter)
+		t.Fatalf("the editor's gutter is a %T, not a composite", ed.Gutter())
 	}
 	inGutter := false
 	for _, p := range gutter.Providers() {
@@ -77,7 +77,7 @@ func TestFycoderMarksTheRowsThatMatch(t *testing.T) {
 	ed := fycoderEditor(t, page)
 
 	var marked *xeditor.SearchHighlightDecorator
-	for _, d := range ed.Decorators {
+	for _, d := range ed.Decorators() {
 		if s, ok := d.(*xeditor.SearchHighlightDecorator); ok {
 			marked = s
 		}
@@ -107,26 +107,26 @@ func TestFycoderMarksTheRowsThatMatch(t *testing.T) {
 	}
 
 	test.Type(field, query)
-	if len(marked.Rows) != len(want) {
-		t.Errorf("%d rows marked, want %d", len(marked.Rows), len(want))
+	if len(marked.Rows()) != len(want) {
+		t.Errorf("%d rows marked, want %d", len(marked.Rows()), len(want))
 	}
 	for line := range want {
-		if !marked.Rows[line] {
+		if !marked.Rows()[line] {
 			t.Errorf("line %d contains %q but isn't marked", line, query)
 		}
 		if marked.Decorate(line, geo.Position{}, geo.NewSize(100, 20)) == nil {
 			t.Errorf("line %d is marked but the decorator draws nothing on it", line)
 		}
 	}
-	for line := range marked.Rows {
+	for line := range marked.Rows() {
 		if !want[line] {
 			t.Errorf("line %d is marked but doesn't contain %q", line, query)
 		}
 	}
 
 	field.SetText("")
-	if len(marked.Rows) != 0 {
-		t.Errorf("%d rows still marked after the field was cleared", len(marked.Rows))
+	if len(marked.Rows()) != 0 {
+		t.Errorf("%d rows still marked after the field was cleared", len(marked.Rows()))
 	}
 }
 

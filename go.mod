@@ -3,9 +3,12 @@ module github.com/belluikit/gallery
 go 1.26.2
 
 require (
-	github.com/belluikit/bellui/v2 v2.0.0-20261230101508-651164ac2912
-	github.com/belluikit/bellui/x/charts/v2 v2.0.0-20261230101508-651164ac2912
-	github.com/belluikit/bellui/x/dag/v2 v2.0.0-20261230101508-651164ac2912
+	github.com/belluikit/bellui/v2 v2.0.0-20261230205404-2cf3fa1c2b30
+	github.com/belluikit/bellui/x/charts/v2 v2.0.0-20261230205404-2cf3fa1c2b30
+	github.com/belluikit/bellui/x/dag/v2 v2.0.0-20261230205404-2cf3fa1c2b30
+	github.com/belluikit/bellui/x/editor/v2 v2.0.0-20261230205404-2cf3fa1c2b30
+	github.com/belluikit/bellui/x/mmedia/v2 v2.0.0-20261230205404-2cf3fa1c2b30
+	github.com/belluikit/bellui/x/tables/v2 v2.0.0-20261230205404-2cf3fa1c2b30
 	github.com/belluikit/clair v0.0.0-20261015102354-bff8df2d4219
 	github.com/belluikit/uploader v0.1.0
 )
@@ -33,6 +36,19 @@ require (
 
 require (
 	github.com/RoaringBitmap/roaring/v2 v2.4.5 // indirect
+	github.com/belluikit/goffmpeg v0.15.0 // indirect
+	github.com/belluikit/goffmpeg-libs/android_amd64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/android_arm v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/android_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/darwin_amd64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/darwin_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/ios_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/iossimulator_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/linux_amd64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/linux_arm64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/windows_amd64 v0.11.0 // indirect
+	github.com/belluikit/goffmpeg-libs/windows_arm64 v0.11.0 // indirect
+	github.com/belluikit/oto/v3 v3.6.0-bellui.1 // indirect
 	github.com/bits-and-blooms/bitset v1.22.0 // indirect
 	github.com/blevesearch/bleve/v2 v2.5.7 // indirect
 	github.com/blevesearch/bleve_index_api v1.2.11 // indirect
@@ -53,6 +69,7 @@ require (
 	github.com/blevesearch/zapx/v15 v15.4.2 // indirect
 	github.com/blevesearch/zapx/v16 v16.2.8 // indirect
 	github.com/bmatcuk/doublestar/v4 v4.10.0 // indirect
+	github.com/ebitengine/purego v0.11.0 // indirect
 	github.com/fredbi/uri v1.1.1 // indirect
 	github.com/go-gl/gl v0.0.0-20231021071112-07e5d0ea2e71 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
@@ -60,6 +77,7 @@ require (
 	github.com/hack-pad/go-indexeddb v0.3.2 // indirect
 	github.com/hack-pad/safejs v0.1.0 // indirect
 	github.com/jeandeaual/go-locale v0.0.0-20250612000132-0ef82f21eade // indirect
+	github.com/jfreymuth/pulse v0.1.3 // indirect
 	github.com/json-iterator/go v0.0.0-20171115153421-f7279a603ede // indirect
 	github.com/jsummers/gobmp v0.0.0-20230614200233-a9de23ed2e25 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect

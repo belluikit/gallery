@@ -1,5 +1,3 @@
-//go:build ignore
-
 package pages
 
 import (
@@ -29,7 +27,7 @@ func TestColumnsTabFlexAndAlign(t *testing.T) {
 		case *widget.Select:
 			align = w
 		case *bellui.Container:
-			for _, c := range w.Objects {
+			for _, c := range w.Objects() {
 				walk(c)
 			}
 		}

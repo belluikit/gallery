@@ -1,5 +1,3 @@
-//go:build ignore
-
 // Ported from the former fytables cmd/demo app.
 package pages
 
@@ -69,9 +67,11 @@ func makeSortFilterTab(w bellui.Window) core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.SelectionMode = tables.SelectionMultiRow
-	grid.Options.RowAlternation = true
-	grid.Options.ShowStatusBar = true
+	grid.SetSelectionMode(tables.SelectionMultiRow)
+	options := grid.Options()
+	options.RowAlternation = true
+	options.ShowStatusBar = true
+	grid.SetOptions(options)
 
 	// Quick filter input
 	filterEntry := widget.NewEntry()
@@ -155,7 +155,9 @@ func makeSparklineTab() core.CanvasObject {
 			return m
 		},
 	)
-	grid.Options.RowAlternation = true
+	options := grid.Options()
+	options.RowAlternation = true
+	grid.SetOptions(options)
 
 	label := widget.NewLabel("Hover over sparklines to see tooltips. All four chart types: Line, Area, Column, Bar.")
 	return container.NewBorder(label, nil, nil, nil, grid)
@@ -199,7 +201,9 @@ func makeColumnsTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.Options.RowAlternation = true
+	options := grid.Options()
+	options.RowAlternation = true
+	grid.SetOptions(options)
 
 	// Controls — all toggles
 	collapseBtn := widget.NewButton("Collapse Group", nil)
@@ -283,8 +287,10 @@ func makeGroupingTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.Options.RowAlternation = true
-	grid.Options.ShowStatusBar = true
+	options := grid.Options()
+	options.RowAlternation = true
+	options.ShowStatusBar = true
+	grid.SetOptions(options)
 
 	groupBtn := widget.NewButton("Group by Sector", func() {
 		grid.API().SetRowGroupColumn("sector")
@@ -350,7 +356,9 @@ func makePivotTab() core.CanvasObject {
 		func() int { return len(salesData) },
 		func(row int) any { return salesData[row] },
 	)
-	grid.Options.RowAlternation = true
+	options := grid.Options()
+	options.RowAlternation = true
+	grid.SetOptions(options)
 
 	pivotBtn := widget.NewButton("Pivot: Revenue by Region × Product", func() {
 		grid.API().SetPivot("region", "product", "revenue", pipeline.AggSum)
@@ -422,10 +430,10 @@ func makeSelectionTab() core.CanvasObject {
 	)
 
 	reported := widget.NewLabel("OnSelectionChanged has not fired.")
-	grid.OnSelectionChanged = func(rows []int) {
+	grid.SetOnSelectionChanged(func(rows []int) {
 		sort.Ints(rows)
 		reported.SetText(fmt.Sprintf("OnSelectionChanged: source rows %v", rows))
-	}
+	})
 
 	modes := map[string]tables.SelectionMode{
 		"Single row":     tables.SelectionSingleRow,
@@ -435,7 +443,7 @@ func makeSelectionTab() core.CanvasObject {
 	}
 	mode := widget.NewSelect([]string{"Single row", "Multiple rows", "Single cell", "Multiple cells"}, func(s string) {
 		grid.API().DeselectAll()
-		grid.SelectionMode = modes[s]
+		grid.SetSelectionMode(modes[s])
 		grid.Refresh()
 		reported.SetText("OnSelectionChanged has not fired.")
 	})
@@ -480,13 +488,15 @@ func makeEditingTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.SelectionMode = tables.SelectionSingleCell
-	grid.Options.RowAlternation = true
-	grid.Options.CheckboxSelection = true
+	grid.SetSelectionMode(tables.SelectionSingleCell)
+	options := grid.Options()
+	options.RowAlternation = true
+	options.CheckboxSelection = true
+	grid.SetOptions(options)
 
-	grid.OnCellValueChanged = func(id tables.CellID, old, new any) {
+	grid.SetOnCellValueChanged(func(id tables.CellID, old, new any) {
 		fmt.Printf("Cell [%d,%d] changed: %v → %v\n", id.Row, id.Col, old, new)
-	}
+	})
 
 	undoBtn := widget.NewButton("Undo (Ctrl+Z)", func() { grid.Undo() })
 	redoBtn := widget.NewButton("Redo", func() { grid.Redo() })
@@ -540,9 +550,11 @@ func makeLargeDataTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.SelectionMode = tables.SelectionMultiRow
-	grid.Options.RowAlternation = true
-	grid.Options.ShowStatusBar = true
+	grid.SetSelectionMode(tables.SelectionMultiRow)
+	options := grid.Options()
+	options.RowAlternation = true
+	options.ShowStatusBar = true
+	grid.SetOptions(options)
 
 	info := widget.NewLabel(fmt.Sprintf(
 		"%d rows generated in %v. Virtual scrolling renders only visible cells. "+
@@ -600,16 +612,18 @@ func makeReorderTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.Options.RowDragEnabled = true
-	grid.Options.RowAlternation = true
+	options := grid.Options()
+	options.RowDragEnabled = true
+	options.RowAlternation = true
+	grid.SetOptions(options)
 
 	moved := widget.NewLabel("Moved: nothing yet.")
-	grid.OnRowMoved = func(from, to int) {
+	grid.SetOnRowMoved(func(from, to int) {
 		r := data[from]
 		data = append(data[:from], data[from+1:]...)
 		data = append(data[:to], append([]map[string]any{r}, data[to:]...)...)
 		moved.SetText(fmt.Sprintf("Moved: ID %d, from place %d to place %d.", r["id"], from+1, to+1))
-	}
+	})
 
 	grip := widget.NewCheck("Grip column", func(on bool) {
 		grid.API().SetColumnVisible("grip", on)

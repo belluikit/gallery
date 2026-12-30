@@ -1,4 +1,4 @@
-//go:build ignore && !android && !js
+//go:build !android && !js
 
 package pages
 
@@ -25,7 +25,7 @@ func walkTree(o core.CanvasObject, f func(core.CanvasObject)) {
 	f(o)
 	switch v := o.(type) {
 	case *bellui.Container:
-		for _, c := range v.Objects {
+		for _, c := range v.Objects() {
 			walkTree(c, f)
 		}
 	case core.Widget:
@@ -131,7 +131,7 @@ func TestVideoPlayerPage(t *testing.T) {
 		case *mmedia.VideoPlayer:
 			vp = v
 		case *widget.Button:
-			buttons[v.Text] = v
+			buttons[v.Text()] = v
 		case *widget.Label:
 			if strings.Contains(v.Text(), " / ") {
 				clock = v
@@ -200,7 +200,10 @@ func TestCameraPage(t *testing.T) {
 		if fail {
 			return nil, errors.New("device busy")
 		}
-		c := &fakeCamera{Label: widget.NewLabel("live " + device)}
+		c := &fakeCamera{}
+		// The page opens a camera on a goroutine, and a label is made on the
+		// main one. mmedia's constructors do this by themselves.
+		bellui.DoAndWait(func() { c.Label = widget.NewLabel("live " + device) })
 		cams = append(cams, c)
 		return c, nil
 	}
@@ -247,7 +250,7 @@ func TestCameraPage(t *testing.T) {
 	}
 	choose := func(name, desc string) {
 		bellui.DoAndWait(func() {
-			picker.OnChosen(mmedia.CaptureDevice{Name: name, Description: desc, HasVideo: true})
+			picker.OnChosen()(mmedia.CaptureDevice{Name: name, Description: desc, HasVideo: true})
 		})
 		gate <- struct{}{}
 	}
@@ -284,7 +287,7 @@ func TestCameraPage(t *testing.T) {
 	w.SetContent(page)
 	picker = findPicker()
 	bellui.DoAndWait(func() {
-		picker.OnChosen(mmedia.CaptureDevice{Name: "late", Description: "Slow camera", HasVideo: true})
+		picker.OnChosen()(mmedia.CaptureDevice{Name: "late", Description: "Slow camera", HasVideo: true})
 	})
 	LeavePage()
 	gate <- struct{}{}

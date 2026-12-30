@@ -1,5 +1,3 @@
-//go:build ignore
-
 package pages
 
 import (
@@ -32,7 +30,7 @@ func TestLargeDataTabRowCount(t *testing.T) {
 			}
 		}
 		if c, ok := o.(*bellui.Container); ok {
-			for _, child := range c.Objects {
+			for _, child := range c.Objects() {
 				walk(child)
 			}
 		}

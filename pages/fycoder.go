@@ -1,5 +1,3 @@
-//go:build ignore
-
 // Ported from the former fycoder cmd/demo app.
 package pages
 
@@ -336,7 +334,7 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 
 	// Editor.
 	editor := xeditor.NewEditor()
-	editor.Highlighter = newFycoderHighlighter()
+	editor.SetHighlighter(newFycoderHighlighter())
 	// Composite gutter: line numbers, Phase 5 fold chevrons, Phase 3 diagnostic
 	// markers and breakpoints. The order here is NOT the rendered order — since
 	// bellui v1.0.0-rc.3 the composite arranges providers by the column each one
@@ -344,24 +342,24 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 	// [diagnostics, breakpoints][line numbers][fold], keeping the numbers beside
 	// the code. Column-aware tap routing (#95) keeps the interactive columns from
 	// interfering — a tap folds, reveals, or toggles, never several at once.
-	editor.Gutter = xeditor.NewCompositeGutter(
+	editor.SetGutter(xeditor.NewCompositeGutter(
 		xeditor.NewLineNumberGutter(),
 		editor.FoldGutter(),
 		editor.DiagnosticGutter(),
 		bpGutter,
-	)
+	))
 	// Row-level search highlight (gallery#47): the rows that contain the text
 	// typed in the toolbar's field get a background. The find bar (Cmd+F)
 	// highlights the matches themselves; this marks whole rows.
 	markedRows := xeditor.NewSearchHighlightDecorator()
-	editor.Decorators = []xeditor.RowDecorator{currentLine, markedRows}
+	editor.SetDecorators([]xeditor.RowDecorator{currentLine, markedRows})
 
 	// Phase 3 diagnostics: squiggles + severity-shaped gutter markers + hover.
 	// Click a marker to reveal its diagnostic; repeated clicks cycle a line's
 	// diagnostics (#57, #97, #99).
 	editor.SetDiagnostics(fycoderDiagnostics())
 	editor.SetDiagnosticClickToReveal(true)
-	editor.DiagnosticGutter().CycleOnTap = true
+	editor.DiagnosticGutter().SetCycleOnTap(true)
 
 	// Phase 2 floating surfaces: completion, hover, and signature help.
 	editor.SetCompletionProvider(&xeditor.WordListCompletionProvider{
@@ -383,7 +381,7 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 		Navigable: map[string]bool{"evaluate": true, "calc_kelly": true},
 		Text:      editor.Text,
 	})
-	editor.OnRequestNavigation(func(row, col int) {
+	editor.SetOnRequestNavigation(func(row, col int) {
 		word := wordAtPos(editor.Text(), row, col)
 		if word == "" {
 			return
@@ -400,18 +398,18 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 		statusLabel.SetText(word + ": builtin (no local definition)")
 	})
 
-	editor.OnCursorChanged = func(row, col int) {
+	editor.SetOnCursorChanged(func(row, col int) {
 		cursorLabel.SetText(fmt.Sprintf("Ln %d, Col %d", row+1, col+1))
-		currentLine.Row = row + 1
+		currentLine.SetRow(row + 1)
 		editor.RefreshDecorators()
-	}
+	})
 
 	cleanText := fycoderSampleCode
 
-	editor.OnSave = func() {
+	editor.SetOnSave(func() {
 		cleanText = editor.Text()
 		statusLabel.SetText("Saved (demo — no actual file written)")
-	}
+	})
 
 	markEntry := widget.NewEntry()
 	markEntry.SetPlaceHolder("Mark rows containing…")
@@ -425,7 +423,7 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 				}
 			}
 		}
-		markedRows.Rows = rows
+		markedRows.SetRows(rows)
 		editor.RefreshDecorators()
 		switch {
 		case markEntry.Text() == "":
@@ -438,14 +436,14 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 	}
 	markEntry.SetOnChanged(func(string) { markRows() })
 
-	editor.OnChanged = func(s string) {
+	editor.SetOnChanged(func(s string) {
 		markRows()
 		if s == cleanText {
 			statusLabel.SetText("Ready")
 		} else {
 			statusLabel.SetText("Modified")
 		}
-	}
+	})
 
 	editor.SetText(fycoderSampleCode)
 

@@ -1,5 +1,3 @@
-//go:build ignore
-
 package pages
 
 import (
@@ -68,7 +66,7 @@ func makeSwipeTab() core.CanvasObject {
 		func(row int) any { return inbox[row] },
 	)
 
-	grid.LeadingSwipeActions = func(int) []tables.RowSwipeAction {
+	grid.SetLeadingSwipeActions(func(int) []tables.RowSwipeAction {
 		return []tables.RowSwipeAction{{
 			Label:      "Reply",
 			Icon:       theme.MailReplyIcon(),
@@ -77,9 +75,9 @@ func makeSwipeTab() core.CanvasObject {
 				status.SetText(fmt.Sprintf("Last action: reply to %s.", inbox[row]["from"]))
 			},
 		}}
-	}
+	})
 	// The first action of a side is the outermost; only it can be FullSwipe.
-	grid.TrailingSwipeActions = func(row int) []tables.RowSwipeAction {
+	grid.SetTrailingSwipeActions(func(row int) []tables.RowSwipeAction {
 		read := tables.RowSwipeAction{
 			Label: "Mark read",
 			Icon:  theme.VisibilityIcon(),
@@ -115,7 +113,7 @@ func makeSwipeTab() core.CanvasObject {
 			},
 			read,
 		}
-	}
+	})
 
 	restore := widget.NewButtonWithIcon("Restore inbox", theme.ViewRefreshIcon(), func() {
 		inbox = sampleInbox()

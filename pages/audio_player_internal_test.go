@@ -1,4 +1,4 @@
-//go:build ignore && !js
+//go:build !js
 
 package pages
 
@@ -91,9 +91,9 @@ func newAudioPage(t *testing.T) *audioPage {
 	walkTree(p.page, func(o core.CanvasObject) {
 		switch v := o.(type) {
 		case *widget.Check:
-			p.checks[v.Text] = v
+			p.checks[v.Text()] = v
 		case *widget.Button:
-			p.buttons[v.Text] = v
+			p.buttons[v.Text()] = v
 		case *widget.Form:
 			for _, item := range v.Items() {
 				if s, ok := item.Widget.(*widget.Slider); ok {
