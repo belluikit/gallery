@@ -144,3 +144,28 @@ func fycoderEditor(t *testing.T, page core.CanvasObject) *xeditor.Editor {
 	}
 	return ed
 }
+
+// The caret's line is highlighted from the start, and again where it goes.
+// OnCursorChanged tells of moves only, not of where the caret starts.
+func TestFycoderHighlightsTheCaretsLine(t *testing.T) {
+	test.NewTempApp(t)
+	w := test.NewTempWindow(t, nil)
+	ed := fycoderEditor(t, FycoderPage(w))
+
+	var line *xeditor.CurrentLineDecorator
+	for _, d := range ed.Decorators() {
+		if c, ok := d.(*xeditor.CurrentLineDecorator); ok {
+			line = c
+		}
+	}
+	if line == nil {
+		t.Fatal("the editor has no CurrentLineDecorator")
+	}
+	if line.Row() != 1 {
+		t.Errorf("line %d is highlighted at the start, not line 1", line.Row())
+	}
+	ed.SetCursorPos(4, 0)
+	if line.Row() != 5 {
+		t.Errorf("line %d is highlighted with the caret on line 5", line.Row())
+	}
+}

@@ -330,7 +330,8 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 	})
 
 	// Current line decorator — highlights the cursor's row.
-	currentLine := xeditor.NewCurrentLineDecorator(0)
+	// It starts on line 1, where the caret is: OnCursorChanged tells of moves.
+	currentLine := xeditor.NewCurrentLineDecorator(1)
 
 	// Editor.
 	editor := xeditor.NewEditor()
