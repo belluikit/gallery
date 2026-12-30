@@ -3,7 +3,7 @@ module github.com/belluikit/gallery
 go 1.26.2
 
 require (
-	github.com/belluikit/bellui/v2 v2.0.0-20261230232115-8284c244f94c
+	github.com/belluikit/bellui/v2 v2.0.0-20261230234536-4c90df501de2
 	github.com/belluikit/bellui/x/charts/v2 v2.0.0-20261230232115-8284c244f94c
 	github.com/belluikit/bellui/x/dag/v2 v2.0.0-20261230232115-8284c244f94c
 	github.com/belluikit/bellui/x/editor/v2 v2.0.0-20261230232115-8284c244f94c

@@ -4,8 +4,8 @@ github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERo
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/RoaringBitmap/roaring/v2 v2.4.5 h1:uGrrMreGjvAtTBobc0g5IrW1D5ldxDQYe2JW2gggRdg=
 github.com/RoaringBitmap/roaring/v2 v2.4.5/go.mod h1:FiJcsfkGje/nZBZgCu0ZxCPOKD/hVXDS2dXi7/eUFE0=
-github.com/belluikit/bellui/v2 v2.0.0-20261230232115-8284c244f94c h1:FHVNP+dHdG86NiEVmFDnHoDDrGRQQ9YBMdvpZzCA2zA=
-github.com/belluikit/bellui/v2 v2.0.0-20261230232115-8284c244f94c/go.mod h1:N+tFpRN7F9+YEGYIsTWJfpBrGMLS/ygkGQdZQpgsl2M=
+github.com/belluikit/bellui/v2 v2.0.0-20261230234536-4c90df501de2 h1:OOAIllqqcocJ4iGG2QC6aabNC7TMLWaaBU01dyV6sls=
+github.com/belluikit/bellui/v2 v2.0.0-20261230234536-4c90df501de2/go.mod h1:N+tFpRN7F9+YEGYIsTWJfpBrGMLS/ygkGQdZQpgsl2M=
 github.com/belluikit/bellui/x/charts/v2 v2.0.0-20261230232115-8284c244f94c h1:C8YlLVtmELAZc96D+wMfYQAc/7o1lvMk05mAqh38aUk=
 github.com/belluikit/bellui/x/charts/v2 v2.0.0-20261230232115-8284c244f94c/go.mod h1:2+RFnnLpMpISo+LyJTdQ5TMgeCCJwoycwyQGubhL8hY=
 github.com/belluikit/bellui/x/dag/v2 v2.0.0-20261230232115-8284c244f94c h1:WJPUjykB7fLMlT2nZ0WVaEzZ/DrAk1BPY6DLlMQ8zXc=
