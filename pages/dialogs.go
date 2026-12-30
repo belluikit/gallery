@@ -36,7 +36,7 @@ func moreDialogs(w bellui.Window) core.CanvasObject {
 	})
 	advanced := widget.NewButton("Advanced Colour Picker", func() {
 		p := dialog.NewColorPicker("Pick a Colour", "A swatch, or set it exactly", picked, w)
-		p.Advanced = true
+		p.SetAdvanced(true)
 		p.Show()
 		p.SetColor(swatch.FillColor())
 	})

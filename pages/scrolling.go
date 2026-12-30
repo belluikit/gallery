@@ -51,8 +51,7 @@ func ScrollingPage(_ bellui.Window) core.CanvasObject {
 	wrapScroll := container.NewScroll(wrapped)
 
 	reserve := widget.NewSwitch(func(on bool) {
-		wrapScroll.ReserveBarSpace = on
-		wrapScroll.Refresh()
+		wrapScroll.SetReserveBarSpace(on)
 	})
 	reserve.SetOnSilently(true)
 	reserveRow := container.NewHBox(widget.NewLabel("Reserve bar space"), reserve)

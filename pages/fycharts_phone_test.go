@@ -49,7 +49,7 @@ func walkCharts(o core.CanvasObject, visit func(core.CanvasObject)) {
 			walkCharts(c, visit)
 		}
 	case *container.Scroll:
-		walkCharts(v.Content, visit)
+		walkCharts(v.Content(), visit)
 	}
 }
 

@@ -187,14 +187,14 @@ func (p *dagPage) panelHasFocus(t *testing.T) bool {
 func (p *dagPage) prop(t *testing.T, nodeID, key string) any {
 	t.Helper()
 	meta := map[string]any{}
-	if err := json.Unmarshal(p.canvas.Graph.Nodes[nodeID].Metadata, &meta); err != nil {
+	if err := json.Unmarshal(p.canvas.Graph().Nodes[nodeID].Metadata, &meta); err != nil {
 		t.Fatal(err)
 	}
 	return meta[key]
 }
 
 func (p *dagPage) label(nodeID string) string {
-	if n := p.canvas.Graph.Nodes[nodeID]; n != nil {
+	if n := p.canvas.Graph().Nodes[nodeID]; n != nil {
 		return n.Label
 	}
 	return ""
@@ -223,16 +223,16 @@ func TestDAGDeleteButton(t *testing.T) {
 		t.Fatal("Delete is enabled with nothing selected")
 	}
 
-	edges := len(p.canvas.Graph.Edges)
+	edges := len(p.canvas.Graph().Edges)
 	p.canvas.SelectNode("join")
 	if del.Disabled() {
 		t.Fatal("Delete is disabled with a node selected")
 	}
 	test.Tap(del)
-	if p.canvas.Graph.Nodes["join"] != nil {
+	if p.canvas.Graph().Nodes["join"] != nil {
 		t.Fatal("Delete left the selected node")
 	}
-	if got := len(p.canvas.Graph.Edges); got != edges-5 {
+	if got := len(p.canvas.Graph().Edges); got != edges-5 {
 		t.Fatalf("after deleting join: %d edges, want %d", got, edges-5)
 	}
 	if !del.Disabled() {
@@ -240,8 +240,8 @@ func TestDAGDeleteButton(t *testing.T) {
 	}
 
 	test.Tap(p.button(t, "Undo"))
-	if p.canvas.Graph.Nodes["join"] == nil || len(p.canvas.Graph.Edges) != edges {
-		t.Fatalf("Undo: join back %v, %d edges, want %d", p.canvas.Graph.Nodes["join"] != nil, len(p.canvas.Graph.Edges), edges)
+	if p.canvas.Graph().Nodes["join"] == nil || len(p.canvas.Graph().Edges) != edges {
+		t.Fatalf("Undo: join back %v, %d edges, want %d", p.canvas.Graph().Nodes["join"] != nil, len(p.canvas.Graph().Edges), edges)
 	}
 }
 
@@ -275,10 +275,10 @@ func TestDAGDeleteButtonReadOnly(t *testing.T) {
 // (belluikit/bellui#638).
 func TestDAGDeleteKeyReadOnly(t *testing.T) {
 	p := newDAGPage(t)
-	p.canvas.Capabilities = dagwidget.Capabilities{}
+	p.canvas.SetCapabilities(dagwidget.Capabilities{})
 	p.canvas.SelectNode("train")
 	p.canvas.TypedKey(&event.KeyEvent{Name: event.KeyDelete})
-	if p.canvas.Graph.Nodes["train"] == nil {
+	if p.canvas.Graph().Nodes["train"] == nil {
 		t.Fatal("a read-only canvas deleted a node")
 	}
 	if !shows(p.panel(t), "Train model") {
@@ -291,7 +291,7 @@ func TestDAGDeleteKeyReadOnly(t *testing.T) {
 func (p *dagPage) openNodeMenu(t *testing.T, id string) *widget.PopUpMenu {
 	t.Helper()
 	p.canvas.SelectNode(id)
-	p.canvas.OnNodeSecondaryTapped(id, &event.PointEvent{AbsolutePosition: geo.NewPos(300, 300)})
+	p.canvas.OnNodeSecondaryTapped()(id, &event.PointEvent{AbsolutePosition: geo.NewPos(300, 300)})
 	var menu *widget.PopUpMenu
 	walkObjects(p.w.Canvas().Overlays().Top(), func(o core.CanvasObject) {
 		if m, ok := o.(*widget.PopUpMenu); ok {
@@ -320,11 +320,11 @@ func TestDAGNodeMenuDelete(t *testing.T) {
 	p := newDAGPage(t)
 	m := p.openNodeMenu(t, "kpis")
 	tapMenuItem(t, m, "Delete")
-	if p.canvas.Graph.Nodes["kpis"] != nil {
+	if p.canvas.Graph().Nodes["kpis"] != nil {
 		t.Fatal("menu Delete left the node")
 	}
 	test.Tap(p.button(t, "Undo"))
-	if p.canvas.Graph.Nodes["kpis"] == nil {
+	if p.canvas.Graph().Nodes["kpis"] == nil {
 		t.Fatal("Undo did not bring the node back")
 	}
 }
@@ -399,7 +399,7 @@ func TestDAGNodeMenuRenameOnReturn(t *testing.T) {
 // 9a, belluikit/bellui#629).
 func TestDAGStatusFollowsRename(t *testing.T) {
 	p := newDAGPage(t)
-	n := p.canvas.Graph.Nodes["kpis"]
+	n := p.canvas.Graph().Nodes["kpis"]
 	statusFor := func(name string) string {
 		return fmt.Sprintf("%s: %d in, %d out", name, len(n.Inputs), len(n.Outputs))
 	}
@@ -425,9 +425,9 @@ func TestDAGStatusFollowsRename(t *testing.T) {
 
 func TestDAGMenuGatedByEditable(t *testing.T) {
 	p := newDAGPage(t)
-	p.canvas.Capabilities = dagwidget.Capabilities{}
+	p.canvas.SetCapabilities(dagwidget.Capabilities{})
 	tapMenuItem(t, p.openNodeMenu(t, "kpis"), "Delete")
-	if p.canvas.Graph.Nodes["kpis"] == nil {
+	if p.canvas.Graph().Nodes["kpis"] == nil {
 		t.Fatal("menu Delete removed a node on a read-only canvas")
 	}
 	tapMenuItem(t, p.openNodeMenu(t, "kpis"), "Rename…")
@@ -518,15 +518,15 @@ func TestDAGPaletteTapFansOut(t *testing.T) {
 		t.Fatal("no Sink item in the palette")
 	}
 
-	before := len(p.canvas.Graph.Nodes)
+	before := len(p.canvas.Graph().Nodes)
 	for range 3 {
 		sinkItem.Tapped(&event.PointEvent{})
 	}
-	if got := len(p.canvas.Graph.Nodes); got != before+3 {
+	if got := len(p.canvas.Graph().Nodes); got != before+3 {
 		t.Fatalf("%d nodes after three taps, want %d", got, before+3)
 	}
 	seen := map[[2]float32]string{}
-	for id, n := range p.canvas.Graph.Nodes {
+	for id, n := range p.canvas.Graph().Nodes {
 		if other, dup := seen[n.Position]; dup {
 			t.Fatalf("nodes %s and %s share position %v", id, other, n.Position)
 		}
@@ -535,7 +535,7 @@ func TestDAGPaletteTapFansOut(t *testing.T) {
 	for range 3 {
 		test.Tap(p.button(t, "Undo"))
 	}
-	if got := len(p.canvas.Graph.Nodes); got != before {
+	if got := len(p.canvas.Graph().Nodes); got != before {
 		t.Fatalf("%d nodes after three undos, want %d", got, before)
 	}
 }

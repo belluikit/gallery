@@ -72,9 +72,9 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		},
 		Animation: true,
 	})
-	lineChart.OnClick = func(hit interact.HitResult) {
+	lineChart.SetOnClick(func(hit interact.HitResult) {
 		fmt.Printf("Clicked %s point %d: %.1f\n", hit.SeriesName, hit.DataIndex, hit.Value.Y)
-	}
+	})
 
 	// ── 1b. Smooth stacked areas ──
 	// Features: LineSeries.Smooth, area fill down to the series below
@@ -184,7 +184,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 			},
 		},
 	})
-	scatterChart.Events.On(interact.EventBrushSelect, func(evt interface{}) {
+	scatterChart.Events().On(interact.EventBrushSelect, func(evt interface{}) {
 		e := evt.(interact.BrushSelectEvent)
 		fmt.Printf("EventBus: brush selected %d points\n", len(e.Selected))
 	})
@@ -814,7 +814,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	// moves the slider back when it is zoomed some other way, by the wheel or
 	// a pinch. SetZoomWindow fires no zoom event, so the two can't echo.
 	dashedZoom := component.NewDataZoomSlider(dashedChart.SetZoomWindow)
-	dashedChart.Events.On(interact.EventZoomChange, func(evt interface{}) {
+	dashedChart.Events().On(interact.EventZoomChange, func(evt interface{}) {
 		e := evt.(interact.ZoomChangeEvent)
 		dashedZoom.SetWindow(interact.DataWindow{Start: e.Start, End: e.End})
 	})
@@ -963,23 +963,23 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	}
 	drawStatusLabel := canvas.NewText(toolStatus(interact.DrawingToolNone), color.NRGBA{R: 180, G: 180, B: 180, A: 220})
 	drawStatusLabel.SetTextSize(12)
-	drawChart.Events.On(interact.EventDrawingCreated, func(evt interface{}) {
+	drawChart.Events().On(interact.EventDrawingCreated, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
 		drawStatusLabel.SetText(fmt.Sprintf("Created: %s", e.DrawingID))
 		if drawChart.DrawingTool() == interact.DrawingToolNone {
 			drawStatusLabel.SetText(drawStatusLabel.Text() + " — back to Select")
 		}
 	})
-	drawChart.Events.On(interact.EventDrawingDeleted, func(evt interface{}) {
+	drawChart.Events().On(interact.EventDrawingDeleted, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
 		drawStatusLabel.SetText(fmt.Sprintf("Deleted: %s", e.DrawingID))
 	})
-	drawChart.Events.On(interact.EventDrawingSelected, func(evt interface{}) {
+	drawChart.Events().On(interact.EventDrawingSelected, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
 		drawStatusLabel.SetText(fmt.Sprintf("Selected: %s — drag to move", e.DrawingID))
 	})
 	// Once, when the user lets go of a drawing they dragged somewhere else.
-	drawChart.Events.On(interact.EventDrawingMoved, func(evt interface{}) {
+	drawChart.Events().On(interact.EventDrawingMoved, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
 		drawStatusLabel.SetText(fmt.Sprintf("Moved: %s", e.DrawingID))
 	})
@@ -995,7 +995,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	// onto more rows on a narrow screen (gallery#25). The status line follows
 	// the active tool through the chart's event, so it tracks the toolbar's
 	// changes, Clear All's included.
-	drawChart.Events.On(interact.EventDrawingToolChanged, func(evt interface{}) {
+	drawChart.Events().On(interact.EventDrawingToolChanged, func(evt interface{}) {
 		drawStatusLabel.SetText(toolStatus(evt.(interact.DrawingToolEvent).Tool))
 	})
 	toolButtons := chart.NewDrawingToolbar(drawChart)
