@@ -336,8 +336,8 @@ func TestDAGNodeMenuRename(t *testing.T) {
 
 	// The dialog's entry has the old name and the focus.
 	entry, ok := p.w.Canvas().Focused().(*widget.Entry)
-	if !ok || entry.Text != "Aggregate" {
-		t.Fatalf("focused %T %q, want the name entry holding %q", p.w.Canvas().Focused(), entry.Text, "Aggregate")
+	if !ok || entry.Text() != "Aggregate" {
+		t.Fatalf("focused %T %q, want the name entry holding %q", p.w.Canvas().Focused(), entry.Text(), "Aggregate")
 	}
 	entry.SetText("")
 	p.typeInto(t, entry, "KPIs")
@@ -352,14 +352,14 @@ func TestDAGNodeMenuRename(t *testing.T) {
 	if got := p.label("kpis"); got != "KPIs" {
 		t.Fatalf("label %q after rename, want KPIs", got)
 	}
-	if got := p.field(t, "Name").(*widget.Entry).Text; got != "KPIs" {
+	if got := p.field(t, "Name").(*widget.Entry).Text(); got != "KPIs" {
 		t.Fatalf("panel Name %q after rename, want KPIs", got)
 	}
 	test.Tap(p.button(t, "Undo"))
 	if got := p.label("kpis"); got != "Aggregate" {
 		t.Fatalf("label %q after Undo, want Aggregate", got)
 	}
-	if got := p.field(t, "Name").(*widget.Entry).Text; got != "Aggregate" {
+	if got := p.field(t, "Name").(*widget.Entry).Text(); got != "Aggregate" {
 		t.Fatalf("panel Name %q after Undo, want Aggregate", got)
 	}
 }
@@ -442,8 +442,8 @@ func TestDAGPanelRename(t *testing.T) {
 	p := newDAGPage(t)
 	p.canvas.SelectNode("dash")
 	name := p.field(t, "Name").(*widget.Entry)
-	if name.Text != "Dashboard" {
-		t.Fatalf("Name field %q, want Dashboard", name.Text)
+	if name.Text() != "Dashboard" {
+		t.Fatalf("Name field %q, want Dashboard", name.Text())
 	}
 	p.typeInto(t, name, " v2")
 	if !p.panelHasFocus(t) {
@@ -458,7 +458,7 @@ func TestDAGPanelRename(t *testing.T) {
 	if got := p.label("dash"); got != "Dashboard" {
 		t.Fatalf("label %q after undoing each keystroke, want Dashboard", got)
 	}
-	if got := p.field(t, "Name").(*widget.Entry).Text; got != "Dashboard" {
+	if got := p.field(t, "Name").(*widget.Entry).Text(); got != "Dashboard" {
 		t.Fatalf("panel Name %q after Undo, want Dashboard", got)
 	}
 }
@@ -469,8 +469,8 @@ func TestDAGPanelAttributes(t *testing.T) {
 	p := newDAGPage(t)
 	p.canvas.SelectNode("dash")
 	sched := p.field(t, "Schedule").(*widget.Entry)
-	if sched.Text != "daily at 06:00" {
-		t.Fatalf("Schedule field %q, want the default", sched.Text)
+	if sched.Text() != "daily at 06:00" {
+		t.Fatalf("Schedule field %q, want the default", sched.Text())
 	}
 	sched.SetText("")
 	p.typeInto(t, sched, "hourly")
@@ -480,7 +480,7 @@ func TestDAGPanelAttributes(t *testing.T) {
 	if got := p.prop(t, "dash", "schedule"); got != "hourly" {
 		t.Fatalf("schedule %q after typing %q", got, "hourly")
 	}
-	if got := p.field(t, "Schedule").(*widget.Entry).Text; got != "hourly" {
+	if got := p.field(t, "Schedule").(*widget.Entry).Text(); got != "hourly" {
 		t.Fatalf("panel shows %q after typing %q", got, "hourly")
 	}
 
@@ -545,18 +545,18 @@ func TestDAGPaletteTapFansOut(t *testing.T) {
 func TestDAGPanelFollowsSelection(t *testing.T) {
 	p := newDAGPage(t)
 	p.canvas.SelectNode("dash")
-	if got := p.field(t, "Schedule").(*widget.Entry).Text; got != "daily at 06:00" {
+	if got := p.field(t, "Schedule").(*widget.Entry).Text(); got != "daily at 06:00" {
 		t.Fatalf("Schedule %q", got)
 	}
 	p.canvas.SelectNode("sessions")
-	if got := p.field(t, "Name").(*widget.Entry).Text; got != "Sessionize" {
+	if got := p.field(t, "Name").(*widget.Entry).Text(); got != "Sessionize" {
 		t.Fatalf("after selecting Sessionize the panel's Name field holds %q", got)
 	}
-	if got := p.field(t, "Batch size").(*widget.Entry).Text; got != "5000" {
+	if got := p.field(t, "Batch size").(*widget.Entry).Text(); got != "5000" {
 		t.Fatalf("after selecting Sessionize the panel's Batch size holds %q, want 5000", got)
 	}
 	p.canvas.SelectGroup("cleaning")
-	if got := p.field(t, "Label").(*widget.Entry).Text; got != "Cleaning" {
+	if got := p.field(t, "Label").(*widget.Entry).Text(); got != "Cleaning" {
 		t.Fatalf("after selecting the group the panel's Label holds %q", got)
 	}
 	p.canvas.ClearSelection()

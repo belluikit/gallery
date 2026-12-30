@@ -184,7 +184,7 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 	url := widget.NewEntry()
 	url.SetPlaceHolder("http://… or https://… (a file or an HLS playlist)")
 	playURL := widget.NewButtonWithIcon("Play URL", theme.MediaPlayIcon(), func() {
-		u := strings.TrimSpace(url.Text)
+		u := strings.TrimSpace(url.Text())
 		if u == "" {
 			return
 		}
@@ -192,7 +192,7 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 			return mmedia.NewAudioPlayerURL(u, append(opts, mmedia.WithNetworkBuffer(buffer))...)
 		})
 	})
-	url.OnSubmitted = func(string) { playURL.OnTapped()() }
+	url.SetOnSubmitted(func(string) { playURL.OnTapped()() })
 
 	openFile := widget.NewButtonWithIcon("Open file…", theme.FolderOpenIcon(), func() {
 		dialog.ShowFileOpen(func(r bellui.URIReadCloser, err error) {

@@ -14,9 +14,10 @@ import (
 func InputsPage(_ bellui.Window) core.CanvasObject {
 	// --- Text Fields ---
 	filledEntry := widget.NewEntry()
-	filledEntry.PlaceHolder = "Filled text field"
-	outlinedEntry := &widget.Entry{PlaceHolder: "Outlined text field", Style: widget.EntryStyleOutlined}
-	outlinedEntry.ExtendBaseWidget(outlinedEntry)
+	filledEntry.SetPlaceHolder("Filled text field")
+	outlinedEntry := widget.NewEntry()
+	outlinedEntry.SetPlaceHolder("Outlined text field")
+	outlinedEntry.SetStyle(widget.EntryStyleOutlined)
 
 	textCard := widget.NewCard("Text Fields", "Filled and Outlined", container.NewVBox(
 		widget.NewLabel("Filled"),
@@ -89,9 +90,9 @@ func InputsPage(_ bellui.Window) core.CanvasObject {
 
 	// --- NumericEntry ---
 	numEntry := widget.NewNumericEntry()
-	numEntry.PlaceHolder = "0.00"
+	numEntry.SetPlaceHolder("0.00")
 	intEntry := widget.NewIntegerEntry()
-	intEntry.PlaceHolder = "0"
+	intEntry.SetPlaceHolder("0")
 
 	numCard := widget.NewCard("Numeric Entry", "Right-aligned, filtered input", container.NewVBox(
 		widget.NewLabel("Float:"),
@@ -103,7 +104,7 @@ func InputsPage(_ bellui.Window) core.CanvasObject {
 
 	// --- Search ---
 	search := widget.NewSearchField(func(string) {})
-	search.PlaceHolder = "Search..."
+	search.SetPlaceHolder("Search...")
 	searchCard := widget.NewCard("Search Field", "Search with clear button", search)
 	searchCard.SetStyle(widget.CardStyleOutlined)
 

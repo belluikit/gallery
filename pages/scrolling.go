@@ -33,7 +33,7 @@ func ScrollingPage(_ bellui.Window) core.CanvasObject {
 
 	// --- 5,000-line editor, wrap off: both bars active ---
 	editor := widget.NewMultiLineEntry()
-	editor.Wrapping = bellui.TextWrapOff
+	editor.SetWrapping(bellui.TextWrapOff)
 	var b strings.Builder
 	for i := 1; i <= 5000; i++ {
 		fmt.Fprintf(&b, "%5d  A long unwrapped editor line to give the horizontal bar something to do as well.\n", i)

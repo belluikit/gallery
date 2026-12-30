@@ -58,7 +58,7 @@ func moreDialogs(w bellui.Window) core.CanvasObject {
 			widget.NewLabel("New name:"), name,
 		), func(ok bool) {
 			if ok {
-				status.SetText("Renamed to " + name.Text)
+				status.SetText("Renamed to " + name.Text())
 			} else {
 				status.SetText("Rename cancelled")
 			}

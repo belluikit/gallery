@@ -178,13 +178,13 @@ func dagRenameDialog(w bellui.Window, c *dagwidget.DAGCanvas, id string, done fu
 	d := dialog.NewForm("Rename node", "Rename", "Cancel",
 		[]*widget.FormItem{widget.NewFormItem("Name", entry)},
 		func(ok bool) {
-			if !ok || entry.Text == "" || entry.Text == n.Label {
+			if !ok || entry.Text() == "" || entry.Text() == n.Label {
 				return
 			}
-			c.Commands.Do(&dagwidget.RenameNodeCommand{Canvas: c, NodeID: id, Old: n.Label, New: entry.Text})
+			c.Commands.Do(&dagwidget.RenameNodeCommand{Canvas: c, NodeID: id, Old: n.Label, New: entry.Text()})
 			done()
 		}, w)
-	entry.OnSubmitted = func(string) { d.Submit() }
+	entry.SetOnSubmitted(func(string) { d.Submit() })
 	d.Show()
 	w.Canvas().Focus(entry)
 }

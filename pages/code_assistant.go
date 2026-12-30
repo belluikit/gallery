@@ -101,8 +101,8 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 
 	// Code editor.
 	editor := widget.NewEntry()
-	editor.MultiLine = true
-	editor.TextStyle = bellui.TextStyle{Monospace: true}
+	editor.SetMultiLine(true)
+	editor.SetTextStyle(bellui.TextStyle{Monospace: true})
 	editor.SetText(sampleCode)
 	editor.SetMinRowsVisible(20)
 
@@ -124,7 +124,7 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 
 	// Prompt input.
 	promptEntry := widget.NewEntry()
-	promptEntry.PlaceHolder = "Ask about the code (e.g. \"fix the bugs\", \"explain the List widget\")"
+	promptEntry.SetPlaceHolder("Ask about the code (e.g. \"fix the bugs\", \"explain the List widget\")")
 
 	// Status.
 	statusLabel := widget.NewLabel("Configure API key to enable the assistant.")
@@ -162,7 +162,7 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 	// Send handler.
 	var sending bool
 	doSend := func() {
-		query := promptEntry.Text
+		query := promptEntry.Text()
 		if query == "" || sending {
 			return
 		}
@@ -179,12 +179,12 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 		// Include current editor content as context.
 		editorCtx := assistant.EditorContext{
 			CurrentFile: "main.go",
-			VisibleCode: editor.Text,
+			VisibleCode: editor.Text(),
 			Language:    "go",
 		}
 
 		// Prepend the code to the query so Claude can see it.
-		fullQuery := query + "\n\nHere is the code I'm working on:\n```go\n" + editor.Text + "\n```"
+		fullQuery := query + "\n\nHere is the code I'm working on:\n```go\n" + editor.Text() + "\n```"
 
 		appendChat("you", query)
 		promptEntry.SetText("")
@@ -226,7 +226,7 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 		}()
 	}
 
-	promptEntry.OnSubmitted = func(_ string) { doSend() }
+	promptEntry.SetOnSubmitted(func(_ string) { doSend() })
 
 	sendBtn := bellui.With(widget.NewButton("Send", doSend), func(b *widget.Button) {
 		b.SetIcon(theme.MailSendIcon())
@@ -250,7 +250,7 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 
 func showAPIKeyDialog(w bellui.Window, a bellui.App, assist *assistant.Assistant, status *widget.Label) {
 	keyEntry := widget.NewPasswordEntry()
-	keyEntry.PlaceHolder = "sk-ant-..."
+	keyEntry.SetPlaceHolder("sk-ant-...")
 
 	existing := bellui.PrefOr(a.Preferences(), apiKeyPref, "")
 	if existing != "" {
@@ -277,7 +277,7 @@ func showAPIKeyDialog(w bellui.Window, a bellui.App, assist *assistant.Assistant
 	var dlg *dialog.CustomDialog
 
 	loadModelsBtn := widget.NewButton("Load Models", func() {
-		key := keyEntry.Text
+		key := keyEntry.Text()
 		if key == "" {
 			testStatus.SetText("Enter a key first.")
 			return
@@ -312,7 +312,7 @@ func showAPIKeyDialog(w bellui.Window, a bellui.App, assist *assistant.Assistant
 	})
 
 	testBtn := widget.NewButton("Validate", func() {
-		key := keyEntry.Text
+		key := keyEntry.Text()
 		if key == "" {
 			testStatus.SetText("Enter a key first.")
 			return
@@ -337,7 +337,7 @@ func showAPIKeyDialog(w bellui.Window, a bellui.App, assist *assistant.Assistant
 	testBtn.SetImportance(widget.MediumImportance)
 
 	saveBtn := widget.NewButton("Save", func() {
-		key := keyEntry.Text
+		key := keyEntry.Text()
 		if key == "" {
 			return
 		}

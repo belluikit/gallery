@@ -3,9 +3,9 @@ module github.com/belluikit/gallery
 go 1.26.2
 
 require (
-	github.com/belluikit/bellui/v2 v2.0.0-20261230044550-61607fe8fb23
-	github.com/belluikit/bellui/x/charts/v2 v2.0.0-20261230044550-61607fe8fb23
-	github.com/belluikit/bellui/x/dag/v2 v2.0.0-20261230044550-61607fe8fb23
+	github.com/belluikit/bellui/v2 v2.0.0-20261230071851-3400d12f4656
+	github.com/belluikit/bellui/x/charts/v2 v2.0.0-20261230071851-3400d12f4656
+	github.com/belluikit/bellui/x/dag/v2 v2.0.0-20261230071851-3400d12f4656
 	github.com/belluikit/clair v0.0.0-20261015102354-bff8df2d4219
 	github.com/belluikit/uploader v0.1.0
 )

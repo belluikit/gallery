@@ -21,8 +21,8 @@ func TextPage(w bellui.Window) core.CanvasObject {
 	// --- Select entry ---
 	selEntryStatus := widget.NewLabel("Fruit: none")
 	selEntry := widget.NewSelectEntry([]string{"Apple", "Banana", "Cherry", "Mango", "Orange"})
-	selEntry.PlaceHolder = "Type a fruit, or pick one"
-	selEntry.OnChanged = func(s string) { selEntryStatus.SetText("Fruit: " + orNone(s)) }
+	selEntry.SetPlaceHolder("Type a fruit, or pick one")
+	selEntry.SetOnChanged(func(s string) { selEntryStatus.SetText("Fruit: " + orNone(s)) })
 	disableables = append(disableables, selEntry)
 	selEntryCard := widget.NewCard("Select Entry", "Type, or pick from a list", container.NewVBox(
 		note("A text field with a list of suggestions behind its button; any text is allowed."),
@@ -57,16 +57,16 @@ func TextPage(w bellui.Window) core.CanvasObject {
 		{Text: "container", Detail: "package"},
 	}
 	compEntry := widget.NewEntry()
-	compEntry.PlaceHolder = "Type b or c"
+	compEntry.SetPlaceHolder("Type b or c")
 	compStatus := widget.NewLabel("Picked: none")
 	popup := widget.NewCompletionPopup(w.Canvas(), nil)
-	popup.KeepHostFocus = true
-	popup.OnSelected = func(_ int, item widget.CompletionItem) {
+	popup.SetKeepHostFocus(true)
+	popup.SetOnSelected(func(_ int, item widget.CompletionItem) {
 		compEntry.SetText(item.Text)
 		compStatus.SetText("Picked: " + item.Text)
 		popup.Hide()
-	}
-	compEntry.OnChanged = func(s string) {
+	})
+	compEntry.SetOnChanged(func(s string) {
 		var matches []widget.CompletionItem
 		if s != "" {
 			for _, it := range words {
@@ -82,7 +82,7 @@ func TextPage(w bellui.Window) core.CanvasObject {
 		popup.SetItems(matches)
 		pos := bellui.CurrentApp().Driver().AbsolutePositionForObject(compEntry)
 		popup.ShowAtCaret(geo.Rectangle{Pos: pos, Size: compEntry.Size()})
-	}
+	})
 	disableables = append(disableables, compEntry)
 	compCard := widget.NewCard("Completion Popup", "Suggestions as you type", container.NewVBox(
 		note("The app supplies the suggestions; here, words starting with what you typed. Arrow keys and Enter pick one, Escape closes it."),

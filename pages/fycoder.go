@@ -418,7 +418,7 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 	markCount := widget.NewLabel("")
 	markRows := func() {
 		rows := map[int]bool{}
-		if q := markEntry.Text; q != "" {
+		if q := markEntry.Text(); q != "" {
 			for i, line := range strings.Split(editor.Text(), "\n") {
 				if strings.Contains(line, q) {
 					rows[i+1] = true // the decorator's lines are 1-based
@@ -428,7 +428,7 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 		markedRows.Rows = rows
 		editor.RefreshDecorators()
 		switch {
-		case markEntry.Text == "":
+		case markEntry.Text() == "":
 			markCount.SetText("")
 		case len(rows) == 1:
 			markCount.SetText("1 row")
@@ -436,7 +436,7 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 			markCount.SetText(fmt.Sprintf("%d rows", len(rows)))
 		}
 	}
-	markEntry.OnChanged = func(string) { markRows() }
+	markEntry.SetOnChanged(func(string) { markRows() })
 
 	editor.OnChanged = func(s string) {
 		markRows()

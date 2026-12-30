@@ -117,10 +117,10 @@ func PickersPage(_ bellui.Window) core.CanvasObject {
 	// --- Entries ---
 	dateEntryStatus := widget.NewLabel("Type a date, or open the calendar")
 	dateEntry := widget.NewDateEntry()
-	dateEntry.OnChanged = func(t time.Time) { dateEntryStatus.SetText("Date entry: " + t.Format("Mon, Jan 2, 2006")) }
+	dateEntry.SetOnChanged(func(t time.Time) { dateEntryStatus.SetText("Date entry: " + t.Format("Mon, Jan 2, 2006")) })
 	dtEntryStatus := widget.NewLabel("Type a date and time, or open the picker")
 	dtEntry := widget.NewDateTimeEntry()
-	dtEntry.OnChanged = func(t time.Time) { dtEntryStatus.SetText("Date-time entry: " + t.Format("Jan 2, 2006 15:04")) }
+	dtEntry.SetOnChanged(func(t time.Time) { dtEntryStatus.SetText("Date-time entry: " + t.Format("Jan 2, 2006 15:04")) })
 	disableables = append(disableables, dateEntry, dtEntry)
 	entryCard := widget.NewCard("Date Entries", "Type it, or use the button", container.NewVBox(
 		note("Text fields that read dates in the locale's format, with a picker button."),

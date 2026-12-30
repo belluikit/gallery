@@ -75,10 +75,10 @@ func makeSortFilterTab(w bellui.Window) core.CanvasObject {
 
 	// Quick filter input
 	filterEntry := widget.NewEntry()
-	filterEntry.PlaceHolder = "Quick filter (searches all columns)..."
-	filterEntry.OnChanged = func(text string) {
+	filterEntry.SetPlaceHolder("Quick filter (searches all columns)...")
+	filterEntry.SetOnChanged(func(text string) {
 		grid.API().SetQuickFilter(text)
-	}
+	})
 
 	// Export button
 	exportBtn := widget.NewButton("Export CSV", func() {

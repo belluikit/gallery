@@ -32,7 +32,7 @@ func TestTextPage(t *testing.T) {
 	walk(page, func(o core.CanvasObject) {
 		switch v := o.(type) {
 		case *widget.Entry:
-			if v.PlaceHolder == "Type b or c" {
+			if v.PlaceHolder() == "Type b or c" {
 				comp = v
 			}
 		case *widget.Check:
@@ -74,8 +74,8 @@ func TestTextPage(t *testing.T) {
 		t.Fatal("typing \"ca\" shows no suggestions")
 	}
 	p.HandleKey(&event.KeyEvent{Name: event.KeyReturn})
-	if comp.Text != "canvas" || picked.Text() != "Picked: canvas" {
-		t.Errorf("Enter picked %q (%q), want canvas", comp.Text, picked.Text())
+	if comp.Text() != "canvas" || picked.Text() != "Picked: canvas" {
+		t.Errorf("Enter picked %q (%q), want canvas", comp.Text(), picked.Text())
 	}
 	if popup() != nil {
 		t.Error("the suggestions stay open after a pick")

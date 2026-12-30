@@ -87,7 +87,7 @@ func TestFycoderMarksTheRowsThatMatch(t *testing.T) {
 	}
 	var field *widget.Entry
 	walkPage(page, func(o core.CanvasObject) {
-		if e, ok := o.(*widget.Entry); ok && e.PlaceHolder == "Mark rows containing…" {
+		if e, ok := o.(*widget.Entry); ok && e.PlaceHolder() == "Mark rows containing…" {
 			field = e
 		}
 	})

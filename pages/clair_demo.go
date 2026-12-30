@@ -117,7 +117,7 @@ func ClairPage(_ bellui.Window) core.CanvasObject {
 
 	// Search input.
 	searchEntry := widget.NewEntry()
-	searchEntry.PlaceHolder = "Search Bellui API (e.g. \"button\", \"list widget\", \"text input\")"
+	searchEntry.SetPlaceHolder("Search Bellui API (e.g. \"button\", \"list widget\", \"text input\")")
 
 	// Results display.
 	resultItems := []core.CanvasObject{}
@@ -190,10 +190,10 @@ func ClairPage(_ bellui.Window) core.CanvasObject {
 		resultsBox.SetObjects(found...)
 	}
 
-	searchEntry.OnSubmitted = doSearch
+	searchEntry.SetOnSubmitted(doSearch)
 
 	searchBtn := bellui.With(widget.NewButton("Search", func() {
-		doSearch(searchEntry.Text)
+		doSearch(searchEntry.Text())
 	}), func(b *widget.Button) {
 		b.SetIcon(theme.SearchIcon())
 		b.SetStyle(widget.ButtonStyleFilled)

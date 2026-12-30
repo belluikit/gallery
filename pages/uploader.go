@@ -59,7 +59,7 @@ func UploaderPage(w bellui.Window) core.CanvasObject {
 			client = nil
 		}
 		mu.Unlock()
-		c, err := sdk.New(serverEntry.Text)
+		c, err := sdk.New(serverEntry.Text())
 		if err != nil {
 			statusText.Set(fmt.Sprintf("Connection failed: %v", err))
 			return
@@ -67,7 +67,7 @@ func UploaderPage(w bellui.Window) core.CanvasObject {
 		mu.Lock()
 		client = c
 		mu.Unlock()
-		statusText.Set("Connected to " + serverEntry.Text)
+		statusText.Set("Connected to " + serverEntry.Text())
 	})
 
 	// --- Upload ---
