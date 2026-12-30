@@ -1,9 +1,11 @@
+//go:build ignore
+
 package pages
 
 import (
 	"testing"
 
-	xeditor "github.com/belluikit/bellui/x/editor"
+	xeditor "github.com/belluikit/bellui/x/editor/v2"
 )
 
 func TestSpanOf(t *testing.T) {

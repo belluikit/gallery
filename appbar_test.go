@@ -4,14 +4,14 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/layout"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/layout"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // showAppBar shows the gallery's top bar at the top of a window of the given
@@ -24,7 +24,7 @@ func showAppBar(t *testing.T, width float32) (*widget.TopAppBar, bellui.Window, 
 	rebuilds := new(int)
 	w := test.NewTempWindow(t, nil)
 	bar := newAppBar(a, w, "Communication", func() {}, func() { *rebuilds++ })
-	w.SetContent(&bellui.Container{Layout: layout.NewVBoxLayout(), Objects: []core.CanvasObject{bar}})
+	w.SetContent(bellui.NewContainer(layout.NewVBoxLayout(), bar))
 	w.SetPadded(false)
 	w.Resize(geo.NewSize(width, 640))
 	return bar, w, rebuilds
@@ -36,7 +36,7 @@ func barButtons(t *testing.T, bar *widget.TopAppBar) (buttons []*widget.IconButt
 	t.Helper()
 	for _, o := range test.TempWidgetRenderer(t, bar).Objects() {
 		b, ok := o.(*widget.IconButton)
-		if !ok || b.Icon == bar.NavigationIcon {
+		if !ok || b.Icon() == bar.NavigationIcon() {
 			continue
 		}
 		node, _ := core.SnapshotAccessible(b)
@@ -61,7 +61,7 @@ func overflowItems(t *testing.T, w bellui.Window, overflow *widget.IconButton) (
 	if menu == nil {
 		t.Fatalf("tapping ⋮ opened no *widget.PopUpMenu: the top overlay is %T", w.Canvas().Overlays().Top())
 	}
-	for _, o := range menu.Items {
+	for _, o := range menu.Items() {
 		node, _ := core.SnapshotAccessible(o)
 		items, names = append(items, o), append(names, node.Label)
 	}
@@ -74,10 +74,10 @@ func assertDistinctIcons(t *testing.T, buttons []*widget.IconButton) {
 	t.Helper()
 	seen := map[string]int{}
 	for i, b := range buttons {
-		if j, dup := seen[b.Icon.Name()]; dup {
-			t.Errorf("buttons %d and %d both draw %s", j, i, b.Icon.Name())
+		if j, dup := seen[b.Icon().Name()]; dup {
+			t.Errorf("buttons %d and %d both draw %s", j, i, b.Icon().Name())
 		}
-		seen[b.Icon.Name()] = i
+		seen[b.Icon().Name()] = i
 	}
 }
 
@@ -97,8 +97,8 @@ func TestAppBarFoldsOnPhone(t *testing.T) {
 		t.Fatalf("at 360 dp the bar shows %q, want %q", names, want)
 	}
 	assertDistinctIcons(t, buttons)
-	if buttons[1].Icon != textDirectionRTLIcon {
-		t.Errorf("in LTR the direction toggle draws %s, want the right-to-left icon", buttons[1].Icon.Name())
+	if buttons[1].Icon() != textDirectionRTLIcon {
+		t.Errorf("in LTR the direction toggle draws %s, want the right-to-left icon", buttons[1].Icon().Name())
 	}
 
 	_, items := overflowItems(t, w, buttons[2])
@@ -118,8 +118,8 @@ func TestAppBarFoldsOnPhone(t *testing.T) {
 		t.Fatalf("in RTL the bar shows %q, want %q", names, want)
 	}
 	assertDistinctIcons(t, buttons)
-	if buttons[1].Icon != textDirectionLTRIcon {
-		t.Errorf("in RTL the direction toggle draws %s, want the left-to-right icon", buttons[1].Icon.Name())
+	if buttons[1].Icon() != textDirectionLTRIcon {
+		t.Errorf("in RTL the direction toggle draws %s, want the left-to-right icon", buttons[1].Icon().Name())
 	}
 
 	// A folded toggle works from the menu. The dense theme's buttons are small

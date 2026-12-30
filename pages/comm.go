@@ -1,13 +1,13 @@
 package pages
 
 import (
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/dialog"
-	"github.com/belluikit/bellui/layout"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/dialog"
+	"github.com/belluikit/bellui/v2/layout"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // CommunicationPage shows Badges, Snackbar, Tooltips, Progress, Loading,
@@ -24,7 +24,7 @@ func CommunicationPage(w bellui.Window) core.CanvasObject {
 		container.NewVBox(widget.NewLabel("Count"), count),
 		container.NewVBox(widget.NewLabel("Large"), large),
 	))
-	badgeCard.Style = widget.CardStyleOutlined
+	badgeCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Snackbar ---
 	snackLabel := widget.NewLabel("—")
@@ -39,7 +39,7 @@ func CommunicationPage(w bellui.Window) core.CanvasObject {
 		}),
 		snackLabel,
 	))
-	snackCard.Style = widget.CardStyleOutlined
+	snackCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Progress ---
 	progress := widget.NewProgressBar()
@@ -55,7 +55,7 @@ func CommunicationPage(w bellui.Window) core.CanvasObject {
 		infinite,
 		container.NewHBox(widget.NewLabel("Activity"), activity),
 	))
-	progressCard.Style = widget.CardStyleOutlined
+	progressCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Loading ---
 	loadRect := widget.NewLoadingIndicator(widget.LoadingShapeRect)
@@ -71,12 +71,12 @@ func CommunicationPage(w bellui.Window) core.CanvasObject {
 		widget.NewLabel("Avatar and text"),
 		container.NewHBox(loadCircle, container.NewVBox(layout.NewSpacer(), loadText, layout.NewSpacer())),
 	))
-	loadCard.Style = widget.CardStyleOutlined
+	loadCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Tooltip ---
 	tooltipTarget := widget.NewTooltip(widget.NewButton("Hover me", func() {}), "This is a tooltip")
 	tooltipCard := widget.NewCard("Tooltip", "Hover text after delay", tooltipTarget)
-	tooltipCard.Style = widget.CardStyleOutlined
+	tooltipCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Dialogs ---
 	dialogCard := widget.NewCard("Dialogs", "Confirm, information, entry, file open/save", container.NewVBox(
@@ -110,12 +110,12 @@ func CommunicationPage(w bellui.Window) core.CanvasObject {
 			dialog.ShowFolderOpen(func(uri bellui.ListableURI, err error) {}, w)
 		}),
 	))
-	dialogCard.Style = widget.CardStyleOutlined
+	dialogCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Colour picker and custom dialogs (gallery#47) ---
 	customCard := widget.NewCard("More Dialogs", "A colour picker, and dialogs with your own content",
 		moreDialogs(w))
-	customCard.Style = widget.CardStyleOutlined
+	customCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Toast ---
 	toastCard := widget.NewCard("Toast", "Transient notification", container.NewVBox(
@@ -123,7 +123,7 @@ func CommunicationPage(w bellui.Window) core.CanvasObject {
 			widget.ShowToast("Action completed", w.Canvas())
 		}),
 	))
-	toastCard.Style = widget.CardStyleOutlined
+	toastCard.SetStyle(widget.CardStyleOutlined)
 
 	return container.NewVBox(badgeCard, snackCard, progressCard, loadCard, tooltipCard, dialogCard, customCard, toastCard)
 }

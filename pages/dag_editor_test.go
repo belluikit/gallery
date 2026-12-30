@@ -5,16 +5,16 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/dag/dagwidget"
+	"github.com/belluikit/bellui/x/dag/v2/dagwidget"
 )
 
 // dagPage is the DAG editor page in a test window, with handles on the parts
@@ -65,9 +65,9 @@ func shows(o core.CanvasObject, s string) bool {
 	walkObjects(o, func(x core.CanvasObject) {
 		switch v := x.(type) {
 		case *canvas.Text:
-			found = found || v.Text == s
+			found = found || v.Text() == s
 		case *widget.Label:
-			found = found || v.Text == s
+			found = found || v.Text() == s
 		case *widget.RichText:
 			found = found || v.String() == s
 		}
@@ -87,11 +87,11 @@ func walkObjects(o core.CanvasObject, visit func(core.CanvasObject)) {
 	case *dagwidget.DAGCanvas:
 		return
 	case *bellui.Container:
-		for _, child := range v.Objects {
+		for _, child := range v.Objects() {
 			walkObjects(child, visit)
 		}
 	case *container.AppTabs:
-		for _, item := range v.Items {
+		for _, item := range v.Items() {
 			walkObjects(item.Content, visit)
 		}
 	case core.Widget:
@@ -105,7 +105,7 @@ func (p *dagPage) button(t *testing.T, text string) *widget.Button {
 	t.Helper()
 	var found *widget.Button
 	walkObjects(p.w.Content(), func(o core.CanvasObject) {
-		if b, ok := o.(*widget.Button); ok && b.Text == text {
+		if b, ok := o.(*widget.Button); ok && b.Text() == text {
 			found = b
 		}
 	})
@@ -127,7 +127,7 @@ func (p *dagPage) field(t *testing.T, label string) core.CanvasObject {
 			return
 		}
 		row := -1
-		for i, item := range f.Items {
+		for i, item := range f.Items() {
 			if item.Text == label {
 				row = i
 			}
@@ -249,7 +249,7 @@ func TestDAGDeleteButtonReadOnly(t *testing.T) {
 	p := newDAGPage(t)
 	var editable *widget.Check
 	walkObjects(p.w.Content(), func(o core.CanvasObject) {
-		if c, ok := o.(*widget.Check); ok && c.Text == "Editable" {
+		if c, ok := o.(*widget.Check); ok && c.Text() == "Editable" {
 			editable = c
 		}
 	})
@@ -307,7 +307,7 @@ func (p *dagPage) openNodeMenu(t *testing.T, id string) *widget.PopUpMenu {
 // tapMenuItem taps the menu row showing label, as a finger would.
 func tapMenuItem(t *testing.T, m *widget.PopUpMenu, label string) {
 	t.Helper()
-	for _, it := range m.Items {
+	for _, it := range m.Items() {
 		if tp, ok := it.(event.Tappable); ok && shows(it, label) {
 			tp.Tapped(&event.PointEvent{})
 			return
@@ -343,7 +343,7 @@ func TestDAGNodeMenuRename(t *testing.T) {
 	p.typeInto(t, entry, "KPIs")
 	var rename *widget.Button
 	walkObjects(p.w.Canvas().Overlays().Top(), func(o core.CanvasObject) {
-		if b, ok := o.(*widget.Button); ok && b.Text == "Rename" {
+		if b, ok := o.(*widget.Button); ok && b.Text() == "Rename" {
 			rename = b
 		}
 	})
@@ -383,7 +383,7 @@ func TestDAGNodeMenuRenameOnReturn(t *testing.T) {
 		t.Fatalf("label %q after Return, want KPIs", got)
 	}
 	walkObjects(p.w.Canvas().Overlays().Top(), func(o core.CanvasObject) {
-		if b, ok := o.(*widget.Button); ok && b.Text == "Rename" {
+		if b, ok := o.(*widget.Button); ok && b.Text() == "Rename" {
 			t.Fatal("the rename dialog is still open after Return")
 		}
 	})

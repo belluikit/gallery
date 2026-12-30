@@ -5,14 +5,14 @@ package pages_test
 import (
 	"testing"
 
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/driver/desktop"
-	"github.com/belluikit/bellui/driver/mobile"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/driver/desktop"
+	"github.com/belluikit/bellui/v2/driver/mobile"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -50,7 +50,7 @@ func TestGesturesPressTile(t *testing.T) {
 		case *widget.Check:
 			disable = v
 		case *widget.Label:
-			if v.Text == "Not tapped yet" {
+			if v.Text() == "Not tapped yet" {
 				status = v
 			}
 		case pressable:
@@ -79,8 +79,8 @@ func TestGesturesPressTile(t *testing.T) {
 	// leaving cancels it.
 	down := &desktop.MouseEvent{PointEvent: event.PointEvent{Position: geo.NewPos(20, 10)}, Button: desktop.MouseButtonPrimary}
 	tile.MouseDown(down)
-	if !ripple.Visible() || ripple.Center != geo.NewPos(20, 10) {
-		t.Errorf("after a press at (20, 10): ripple shown %v, at %v", ripple.Visible(), ripple.Center)
+	if !ripple.Visible() || ripple.Center() != geo.NewPos(20, 10) {
+		t.Errorf("after a press at (20, 10): ripple shown %v, at %v", ripple.Visible(), ripple.Center())
 	}
 	tile.HoverOut()
 	if ripple.Visible() {
@@ -100,17 +100,17 @@ func TestGesturesPressTile(t *testing.T) {
 	// A tap runs the action and, with no press before it, still shows one.
 	// The test app runs the release to its end at once, so the ripple's
 	// radius is what shows it spread.
-	ripple.Radius = 0
+	ripple.SetRadius(0)
 	test.Tap(tile)
-	if status.Text != "Tapped once" {
-		t.Errorf("after a tap the status says %q", status.Text)
+	if status.Text() != "Tapped once" {
+		t.Errorf("after a tap the status says %q", status.Text())
 	}
-	if ripple.Radius == 0 {
+	if ripple.Radius() == 0 {
 		t.Error("a tap showed no ripple")
 	}
 	test.Tap(tile)
-	if status.Text != "Tapped 2 times" {
-		t.Errorf("after two taps the status says %q", status.Text)
+	if status.Text() != "Tapped 2 times" {
+		t.Errorf("after two taps the status says %q", status.Text())
 	}
 
 	// Disabled mid-press, the press ends with nothing left showing; then
@@ -123,14 +123,14 @@ func TestGesturesPressTile(t *testing.T) {
 	if ripple.Visible() {
 		t.Error("disabling the tile mid-press left the ripple showing")
 	}
-	ripple.Radius = 0
+	ripple.SetRadius(0)
 	tile.MouseDown(down)
 	if ripple.Visible() {
 		t.Error("a disabled tile showed a press")
 	}
 	test.Tap(tile)
-	if status.Text != "Tapped 2 times" || ripple.Radius != 0 {
-		t.Errorf("a disabled tile ran its action (%q) or showed a tap (radius %v)", status.Text, ripple.Radius)
+	if status.Text() != "Tapped 2 times" || ripple.Radius() != 0 {
+		t.Errorf("a disabled tile ran its action (%q) or showed a tap (radius %v)", status.Text(), ripple.Radius())
 	}
 	disable.SetChecked(false)
 	if tile.Disabled() {

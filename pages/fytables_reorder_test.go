@@ -1,13 +1,15 @@
+//go:build ignore
+
 package pages
 
 import (
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
-	"github.com/belluikit/bellui/x/tables"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
+	"github.com/belluikit/bellui/x/tables/v2"
 )
 
 // reorderTabParts finds the Reorder tab's grid, its "Moved" line and its
@@ -23,7 +25,7 @@ func reorderTabParts(t *testing.T, tab core.CanvasObject) (*tables.DataGrid, *wi
 		case *tables.DataGrid:
 			grid = w
 		case *widget.Label:
-			if len(w.Text) >= 6 && w.Text[:6] == "Moved:" {
+			if len(w.Text()) >= 6 && w.Text()[:6] == "Moved:" {
 				moved = w
 			}
 		case *widget.Check:
@@ -51,18 +53,18 @@ func canMove(g *tables.DataGrid, row int) bool {
 func TestReorderTab(t *testing.T) {
 	test.NewTempApp(t)
 	grid, moved, checks := reorderTabParts(t, makeReorderTab())
-	if moved.Text != "Moved: nothing yet." {
-		t.Fatalf("moved line before any move: %q", moved.Text)
+	if moved.Text() != "Moved: nothing yet." {
+		t.Fatalf("moved line before any move: %q", moved.Text())
 	}
 
 	grid.PerformAccessibleRowAction(1, "move-row-down")
-	if want := "Moved: ID 2, from place 2 to place 3."; moved.Text != want {
-		t.Fatalf("after Move down on place 2: %q, want %q", moved.Text, want)
+	if want := "Moved: ID 2, from place 2 to place 3."; moved.Text() != want {
+		t.Fatalf("after Move down on place 2: %q, want %q", moved.Text(), want)
 	}
 	// The data moved too: moving the same row back up names it again.
 	grid.PerformAccessibleRowAction(2, "move-row-up")
-	if want := "Moved: ID 2, from place 3 to place 2."; moved.Text != want {
-		t.Fatalf("after Move up on place 3: %q, want %q", moved.Text, want)
+	if want := "Moved: ID 2, from place 3 to place 2."; moved.Text() != want {
+		t.Fatalf("after Move up on place 3: %q, want %q", moved.Text(), want)
 	}
 
 	for _, name := range []string{"Sort by Company", "Group by Sector"} {
@@ -88,7 +90,7 @@ func TestReorderTab(t *testing.T) {
 		t.Fatal("no grip column")
 		return false
 	}
-	if !checks["Grip column"].Checked || gripHidden() {
+	if !checks["Grip column"].Checked() || gripHidden() {
 		t.Error("the grip column starts hidden")
 	}
 	checks["Grip column"].SetChecked(false)

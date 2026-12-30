@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // PickersPage shows the pickers drawn in place on the page, not in a dialog:
@@ -37,16 +37,18 @@ func PickersPage(_ bellui.Window) core.CanvasObject {
 	}
 	alarm := widget.NewLabel("")
 	hour := widget.NewWheelPicker(labels(hours...), nil)
-	hour.Wrap = true
+	hour.SetWrap(true)
 	hour.SetSelectedSilently(6) // 7
 	minute := widget.NewWheelPicker(labels(minutes...), nil)
-	minute.Wrap = true
+	minute.SetWrap(true)
 	minute.SetSelectedSilently(30)
 	ampm := widget.NewWheelPicker(labels("AM", "PM"), nil)
 	showAlarm := func(int) {
-		alarm.SetText(fmt.Sprintf("Alarm: %s:%s %s", hours[hour.Selected], minutes[minute.Selected], []string{"AM", "PM"}[ampm.Selected]))
+		alarm.SetText(fmt.Sprintf("Alarm: %s:%s %s", hours[hour.Selected()], minutes[minute.Selected()], []string{"AM", "PM"}[ampm.Selected()]))
 	}
-	hour.OnChanged, minute.OnChanged, ampm.OnChanged = showAlarm, showAlarm, showAlarm
+	hour.SetOnChanged(showAlarm)
+	minute.SetOnChanged(showAlarm)
+	ampm.SetOnChanged(showAlarm)
 	showAlarm(0)
 	hour.SetAccessibilityLabel("Hour")
 	minute.SetAccessibilityLabel("Minute")
@@ -54,10 +56,10 @@ func PickersPage(_ bellui.Window) core.CanvasObject {
 
 	days := []string{"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"}
 	day := widget.NewWheelPicker(labels(days...), nil)
-	day.Orientation = widget.Horizontal
-	day.VisibleItems = 3
+	day.SetOrientation(widget.Horizontal)
+	day.SetVisibleItems(3)
 	dayStatus := widget.NewLabel("Day: Monday")
-	day.OnChanged = func(i int) { dayStatus.SetText("Day: " + days[i]) }
+	day.SetOnChanged(func(i int) { dayStatus.SetText("Day: " + days[i]) })
 	day.SetAccessibilityLabel("Day")
 	disableables = append(disableables, hour, minute, ampm, day)
 
@@ -70,7 +72,7 @@ func PickersPage(_ bellui.Window) core.CanvasObject {
 		widget.NewSeparator(),
 		widget.NewLabel("Sideways, three at a time:"), wheelBox(300, day), dayStatus,
 	))
-	wheelCard.Style = widget.CardStyleOutlined
+	wheelCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Date picker ---
 	dateStatus := widget.NewLabel("Date: " + now.Format("Mon, Jan 2, 2006"))
@@ -104,7 +106,7 @@ func PickersPage(_ bellui.Window) core.CanvasObject {
 		container.NewGridWrap(cell, cells...),
 		timeStatus,
 	))
-	timeCard.Style = widget.CardStyleOutlined
+	timeCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Date and time picker ---
 	dtStatus := widget.NewLabel("Date and time: " + now.Format("Jan 2, 2006 15:04"))
@@ -124,7 +126,7 @@ func PickersPage(_ bellui.Window) core.CanvasObject {
 		note("Text fields that read dates in the locale's format, with a picker button."),
 		dateEntry, dateEntryStatus, dtEntry, dtEntryStatus,
 	))
-	entryCard.Style = widget.CardStyleOutlined
+	entryCard.SetStyle(widget.CardStyleOutlined)
 
 	disable := widget.NewCheck("Disable everything on this page", func(on bool) {
 		for _, d := range disableables {
@@ -154,6 +156,6 @@ func uncarded(title, explanation string, content ...core.CanvasObject) core.Canv
 // phone: a card's subtitle is a single line.
 func note(text string) *widget.Label {
 	l := widget.NewLabel(text)
-	l.Wrapping = bellui.TextWrapWord
+	l.SetWrapping(bellui.TextWrapWord)
 	return l
 }

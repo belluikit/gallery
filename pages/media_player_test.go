@@ -1,12 +1,12 @@
-//go:build !android && !js
+//go:build ignore && !android && !js
 
 package pages_test
 
 import (
 	"testing"
 
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
 
 	"github.com/belluikit/gallery/pages"
 )

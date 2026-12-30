@@ -3,9 +3,9 @@ package main
 import (
 	_ "embed"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 	"github.com/belluikit/gallery/pages"
 )
 
@@ -70,7 +70,7 @@ func newAppBar(a bellui.App, w bellui.Window, title string, onNav, rebuild func(
 			}
 			a.Settings().SetThemeVariant(v)
 			setVariant(v)
-			bar.Refresh()
+			bar.SetActions(actions)
 			rebuild()
 		})
 	}
@@ -97,7 +97,7 @@ func newAppBar(a bellui.App, w bellui.Window, title string, onNav, rebuild func(
 				bellui.SetLayoutDirection(bellui.DirectionLTR)
 			}
 			setDirection()
-			bar.Refresh()
+			bar.SetActions(actions)
 			rebuild()
 		})
 	}
@@ -120,7 +120,7 @@ func newAppBar(a bellui.App, w bellui.Window, title string, onNav, rebuild func(
 				a.Settings().SetTheme(theme.DefaultTheme())
 			}
 			setDensity()
-			bar.Refresh()
+			bar.SetActions(actions)
 			rebuild()
 		})
 	}
@@ -138,6 +138,6 @@ func newAppBar(a bellui.App, w bellui.Window, title string, onNav, rebuild func(
 		OnTapped: func() { onUI(func() { showAbout(a, w) }) },
 	}
 
-	bar.Actions = actions
+	bar.SetActions(actions)
 	return bar
 }

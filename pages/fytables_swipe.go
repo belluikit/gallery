@@ -1,16 +1,18 @@
+//go:build ignore
+
 package pages
 
 import (
 	"fmt"
 	"slices"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/tables"
+	"github.com/belluikit/bellui/x/tables/v2"
 )
 
 // unreadMark is the Unread column's cell for a message not yet read.
@@ -51,7 +53,7 @@ func sampleInbox() []map[string]any {
 func makeSwipeTab() core.CanvasObject {
 	inbox := sampleInbox()
 	status := widget.NewLabel("Last action: none yet.")
-	status.Wrapping = bellui.TextWrapWord
+	status.SetWrapping(bellui.TextWrapWord)
 
 	grid := tables.NewDataGrid(
 		[]*tables.ColumnDef{

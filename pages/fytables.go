@@ -1,3 +1,5 @@
+//go:build ignore
+
 // Ported from the former fytables cmd/demo app.
 package pages
 
@@ -11,15 +13,15 @@ import (
 	"sort"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/dialog"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/dialog"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/tables"
-	"github.com/belluikit/bellui/x/tables/pipeline"
-	"github.com/belluikit/bellui/x/tables/sparkline"
+	"github.com/belluikit/bellui/x/tables/v2"
+	"github.com/belluikit/bellui/x/tables/v2/pipeline"
+	"github.com/belluikit/bellui/x/tables/v2/sparkline"
 )
 
 // FytablesPage demonstrates the fytables DataGrid — an AG Grid equivalent for Bellui.
@@ -201,18 +203,18 @@ func makeColumnsTab() core.CanvasObject {
 
 	// Controls — all toggles
 	collapseBtn := widget.NewButton("Collapse Group", nil)
-	collapseBtn.OnTapped = func() {
+	collapseBtn.SetOnTapped(func() {
 		grid.ToggleColumnGroup("company_group")
 		if grid.IsGroupCollapsed("company_group") {
 			collapseBtn.SetText("Expand Group")
 		} else {
 			collapseBtn.SetText("Collapse Group")
 		}
-	}
+	})
 
 	sectorBtn := widget.NewButton("Hide Sector", nil)
 	sectorVisible := true
-	sectorBtn.OnTapped = func() {
+	sectorBtn.SetOnTapped(func() {
 		sectorVisible = !sectorVisible
 		grid.SetColumnVisible("sector", sectorVisible)
 		if sectorVisible {
@@ -220,11 +222,11 @@ func makeColumnsTab() core.CanvasObject {
 		} else {
 			sectorBtn.SetText("Show Sector")
 		}
-	}
+	})
 
 	symbolPinned := true
 	pinBtn := widget.NewButton("Unpin Symbol", nil)
-	pinBtn.OnTapped = func() {
+	pinBtn.SetOnTapped(func() {
 		symbolPinned = !symbolPinned
 		if symbolPinned {
 			grid.API().SetColumnPinned("symbol", tables.PinLeft)
@@ -233,7 +235,7 @@ func makeColumnsTab() core.CanvasObject {
 			grid.API().SetColumnPinned("symbol", tables.PinNone)
 			pinBtn.SetText("Pin Symbol")
 		}
-	}
+	})
 
 	fitBtn := widget.NewButton("Size to Fit", func() {
 		grid.API().SizeColumnsToFit()
@@ -441,7 +443,7 @@ func makeSelectionTab() core.CanvasObject {
 
 	info := widget.NewLabel("Click selects. Ctrl/Cmd-click adds or removes a row or cell, Shift-click selects a range. " +
 		"Ctrl/Cmd+C copies the selection; paste it into a text editor.")
-	info.Wrapping = bellui.TextWrapWord
+	info.SetWrapping(bellui.TextWrapWord)
 	top := container.NewVBox(info, container.NewHBox(widget.NewLabel("Mode:"), mode), reported)
 	return container.NewBorder(top, nil, nil, nil, grid)
 }
@@ -632,7 +634,7 @@ func makeReorderTab() core.CanvasObject {
 		"touch its grip and drag, or hold it and then drag up or down. Alt+Up and Alt+Down " +
 		"(Option on a Mac) move the focused row, and a screen reader offers Move up and Move down. " +
 		"While the rows are sorted or grouped they cannot be moved.")
-	info.Wrapping = bellui.TextWrapWord
+	info.SetWrapping(bellui.TextWrapWord)
 	top := container.NewVBox(info, container.NewHBox(grip, sorted, grouped), moved)
 	return container.NewBorder(top, nil, nil, nil, grid)
 }

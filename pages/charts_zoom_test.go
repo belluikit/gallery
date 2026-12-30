@@ -5,15 +5,15 @@ package pages
 import (
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
 
-	"github.com/belluikit/bellui/x/charts/chart"
-	"github.com/belluikit/bellui/x/charts/component"
+	"github.com/belluikit/bellui/x/charts/v2/chart"
+	"github.com/belluikit/bellui/x/charts/v2/component"
 )
 
 // walkPage calls f for every object under o: through containers, and through
@@ -22,11 +22,11 @@ func walkPage(o core.CanvasObject, f func(core.CanvasObject)) {
 	f(o)
 	switch v := o.(type) {
 	case *bellui.Container:
-		for _, c := range v.Objects {
+		for _, c := range v.Objects() {
 			walkPage(c, f)
 		}
 	case *container.AppTabs:
-		for _, item := range v.Items {
+		for _, item := range v.Items() {
 			walkPage(item.Content, f)
 		}
 	}
@@ -37,6 +37,7 @@ func walkPage(o core.CanvasObject, f func(core.CanvasObject)) {
 func TestChartsZoomSliderDrivesItsChart(t *testing.T) {
 	test.NewTempApp(t)
 	w := test.NewTempWindow(t, nil)
+	t.Cleanup(LeavePage)
 	page := FychartsPage(w)
 
 	var slider *component.DataZoomSlider
@@ -49,7 +50,7 @@ func TestChartsZoomSliderDrivesItsChart(t *testing.T) {
 		// The chart is beside the slider, or on a phone one container
 		// further down, under the minimum height that keeps it 360 tall.
 		var s *component.DataZoomSlider
-		for _, child := range c.Objects {
+		for _, child := range c.Objects() {
 			if v, ok := child.(*component.DataZoomSlider); ok {
 				s = v
 			}

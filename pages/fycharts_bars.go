@@ -4,14 +4,14 @@ import (
 	"image/color"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
 
-	"github.com/belluikit/bellui/x/charts/axis"
-	"github.com/belluikit/bellui/x/charts/chart"
-	"github.com/belluikit/bellui/x/charts/component"
-	"github.com/belluikit/bellui/x/charts/series"
+	"github.com/belluikit/bellui/x/charts/v2/axis"
+	"github.com/belluikit/bellui/x/charts/v2/chart"
+	"github.com/belluikit/bellui/x/charts/v2/component"
+	"github.com/belluikit/bellui/x/charts/v2/series"
 )
 
 // The Charts page's Bars tab: bar series side by side, horizontal bars, and

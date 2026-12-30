@@ -3,11 +3,11 @@ package pages
 import (
 	"fmt"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // TypographyPage shows all 15 MD3 type scale tokens.
@@ -57,10 +57,10 @@ func TypographyPage(_ bellui.Window) core.CanvasObject {
 				SizeName: tok.size, ColorName: theme.ColorNameOnSurface, TextStyle: tok.style,
 			}},
 		)
-		text.Wrapping = bellui.TextWrapWord
+		text.SetWrapping(bellui.TextWrapWord)
 
 		card := widget.NewCard("", "", text)
-		card.Style = widget.CardStyleOutlined
+		card.SetStyle(widget.CardStyleOutlined)
 		rows = append(rows, card)
 	}
 

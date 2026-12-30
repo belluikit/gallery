@@ -4,17 +4,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/charts/chart"
-	"github.com/belluikit/bellui/x/charts/interact"
+	"github.com/belluikit/bellui/x/charts/v2/chart"
+	"github.com/belluikit/bellui/x/charts/v2/interact"
 )
 
 // walkChartTabs calls f for every object under o: through containers, and
@@ -23,11 +23,11 @@ func walkChartTabs(o core.CanvasObject, f func(core.CanvasObject)) {
 	f(o)
 	switch v := o.(type) {
 	case *bellui.Container:
-		for _, c := range v.Objects {
+		for _, c := range v.Objects() {
 			walkChartTabs(c, f)
 		}
 	case *container.AppTabs:
-		for _, item := range v.Items {
+		for _, item := range v.Items() {
 			walkChartTabs(item.Content, f)
 		}
 	}
@@ -39,6 +39,7 @@ func walkChartTabs(o core.CanvasObject, f func(core.CanvasObject)) {
 func TestChartsDrawingToolAndMove(t *testing.T) {
 	test.NewTempApp(t)
 	w := test.NewTempWindow(t, nil)
+	t.Cleanup(LeavePage)
 	page := FychartsPage(w)
 	w.SetContent(page)
 
@@ -52,11 +53,11 @@ func TestChartsDrawingToolAndMove(t *testing.T) {
 				draw = v
 			}
 		case *widget.Check:
-			if v.Text == "Keep the tool after a drawing" {
+			if v.Text() == "Keep the tool after a drawing" {
 				keep = v
 			}
 		case *canvas.Text:
-			if strings.HasPrefix(v.Text, "Tool: ") {
+			if strings.HasPrefix(v.Text(), "Tool: ") {
 				status = v
 			}
 		}
@@ -79,8 +80,8 @@ func TestChartsDrawingToolAndMove(t *testing.T) {
 	if got := draw.DrawingTool(); got != interact.DrawingToolNone {
 		t.Errorf("after a drawing the tool is %s, want Select", got)
 	}
-	if !strings.HasPrefix(status.Text, "Created: ") || !strings.HasSuffix(status.Text, "back to Select") {
-		t.Errorf("after a drawing the status says %q", status.Text)
+	if !strings.HasPrefix(status.Text(), "Created: ") || !strings.HasSuffix(status.Text(), "back to Select") {
+		t.Errorf("after a drawing the status says %q", status.Text())
 	}
 
 	// The new line is selected: dragging it moves it, and the status line
@@ -89,8 +90,8 @@ func TestChartsDrawingToolAndMove(t *testing.T) {
 		drag(300, y)
 	}
 	draw.DragEnd()
-	if !strings.HasPrefix(status.Text, "Moved: ") {
-		t.Errorf("after dragging the line the status says %q", status.Text)
+	if !strings.HasPrefix(status.Text(), "Moved: ") {
+		t.Errorf("after dragging the line the status says %q", status.Text())
 	}
 
 	keep.SetChecked(true)
@@ -109,6 +110,7 @@ func TestChartsDrawingToolAndMove(t *testing.T) {
 func TestChartsFitYToZoom(t *testing.T) {
 	test.NewTempApp(t)
 	w := test.NewTempWindow(t, nil)
+	t.Cleanup(LeavePage)
 	page := FychartsPage(w)
 
 	var dashed *chart.Chart
@@ -120,7 +122,7 @@ func TestChartsFitYToZoom(t *testing.T) {
 				dashed = v
 			}
 		case *widget.Check:
-			if v.Text == "Fit the Y axis to the zoom" {
+			if v.Text() == "Fit the Y axis to the zoom" {
 				fit = v
 			}
 		}
@@ -129,8 +131,8 @@ func TestChartsFitYToZoom(t *testing.T) {
 		t.Fatalf("dashed chart %v, fit check %v", dashed != nil, fit != nil)
 	}
 	rescale := func() bool { return dashed.Option().DataZoom.RescaleY }
-	if !fit.Checked || !rescale() {
-		t.Errorf("at first the check is %v and RescaleY %v, want both on", fit.Checked, rescale())
+	if !fit.Checked() || !rescale() {
+		t.Errorf("at first the check is %v and RescaleY %v, want both on", fit.Checked(), rescale())
 	}
 	fit.SetChecked(false)
 	if rescale() {

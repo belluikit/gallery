@@ -5,11 +5,11 @@ package pages_test
 import (
 	"testing"
 
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -31,13 +31,13 @@ func TestNavigationDrawerDisable(t *testing.T) {
 	walk(page, func(o core.CanvasObject) {
 		switch v := o.(type) {
 		case *widget.Button:
-			if v.Text == "Show Drawer" {
+			if v.Text() == "Show Drawer" {
 				show = v
 			}
 		case *widget.Switch:
 			disable = v
 		case *widget.Label:
-			if v.Text == "Showing Inbox" {
+			if v.Text() == "Showing Inbox" {
 				status = v
 			}
 		}
@@ -58,7 +58,7 @@ func TestNavigationDrawerDisable(t *testing.T) {
 					row = tp
 				}
 			}
-			if b, ok := o.(*widget.Button); ok && b.Text == "Compose" {
+			if b, ok := o.(*widget.Button); ok && b.Text() == "Compose" {
 				compose = b
 			}
 		})
@@ -70,8 +70,8 @@ func TestNavigationDrawerDisable(t *testing.T) {
 
 	row, _ := open()
 	test.Tap(row)
-	if status.Text != "Showing Settings" {
-		t.Errorf("after Settings was tapped the status says %q", status.Text)
+	if status.Text() != "Showing Settings" {
+		t.Errorf("after Settings was tapped the status says %q", status.Text())
 	}
 
 	test.Tap(disable)
@@ -81,8 +81,8 @@ func TestNavigationDrawerDisable(t *testing.T) {
 		t.Error("Compose stays enabled in a disabled drawer")
 	}
 	test.Tap(row)
-	if status.Text != "Showing Inbox" {
-		t.Errorf("a disabled drawer's row was taken: the status says %q", status.Text)
+	if status.Text() != "Showing Inbox" {
+		t.Errorf("a disabled drawer's row was taken: the status says %q", status.Text())
 	}
 	if len(w.Canvas().Overlays().List()) == 0 {
 		t.Error("a tap on a disabled row closed the drawer")
@@ -95,7 +95,7 @@ func TestNavigationDrawerDisable(t *testing.T) {
 		t.Error("Compose stays disabled after the switch was turned off")
 	}
 	test.Tap(row)
-	if status.Text != "Showing Settings" {
-		t.Errorf("an enabled drawer's row was not taken: the status says %q", status.Text)
+	if status.Text() != "Showing Settings" {
+		t.Errorf("an enabled drawer's row was not taken: the status says %q", status.Text())
 	}
 }

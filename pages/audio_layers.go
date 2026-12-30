@@ -1,4 +1,4 @@
-//go:build !js
+//go:build ignore && !js
 
 package pages
 
@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"math"
 
-	"github.com/belluikit/bellui/x/mmedia"
+	"github.com/belluikit/bellui/x/mmedia/v2"
 )
 
 // droneRate is the drone's sample rate, and droneLength its length in

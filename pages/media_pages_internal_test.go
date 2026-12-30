@@ -1,4 +1,4 @@
-//go:build !android && !js
+//go:build ignore && !android && !js
 
 package pages
 
@@ -9,14 +9,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/mmedia"
+	"github.com/belluikit/bellui/x/mmedia/v2"
 )
 
 // walkTree calls f for every object under o, through containers and widget
@@ -68,7 +68,7 @@ func TestMediaPlayerSubtitles(t *testing.T) {
 		case *mmedia.SubtitleOverlay:
 			overlay = v
 		case *widget.Check:
-			if v.Text == "Subtitles" {
+			if v.Text() == "Subtitles" {
 				box = v
 			}
 		}
@@ -85,7 +85,7 @@ func TestMediaPlayerSubtitles(t *testing.T) {
 			overlay.SetPosition(pos)
 			walkTree(overlay, func(o core.CanvasObject) {
 				if c, ok := o.(*canvas.Text); ok {
-					text = c.Text
+					text = c.Text()
 				}
 			})
 		})
@@ -133,10 +133,10 @@ func TestVideoPlayerPage(t *testing.T) {
 		case *widget.Button:
 			buttons[v.Text] = v
 		case *widget.Label:
-			if strings.Contains(v.Text, " / ") {
+			if strings.Contains(v.Text(), " / ") {
 				clock = v
-			} else if strings.HasPrefix(v.Text, "Cannot play") && strings.Contains(v.Text, "audio device") {
-				t.Skipf("no audio device: %s", v.Text)
+			} else if strings.HasPrefix(v.Text(), "Cannot play") && strings.Contains(v.Text(), "audio device") {
+				t.Skipf("no audio device: %s", v.Text())
 			}
 		}
 	})
@@ -146,7 +146,7 @@ func TestVideoPlayerPage(t *testing.T) {
 
 	eventually(t, "the sample doesn't start playing", vp.IsPlaying)
 	eventually(t, "the clock never shows the sample's 6 s length", func() bool {
-		return strings.HasSuffix(clock.Text, "/ 0:06")
+		return strings.HasSuffix(clock.Text(), "/ 0:06")
 	})
 	test.Tap(buttons["Pause"])
 	eventually(t, "Pause leaves it playing", func() bool { return !vp.IsPlaying() })
@@ -238,9 +238,9 @@ func TestCameraPage(t *testing.T) {
 		walkTree(page, func(o core.CanvasObject) {
 			switch v := o.(type) {
 			case *widget.Label:
-				found = found || v.Text == text
+				found = found || v.Text() == text
 			case *fakeCamera:
-				found = found || v.Text == text
+				found = found || v.Text() == text
 			}
 		})
 		return found

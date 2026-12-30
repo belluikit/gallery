@@ -5,10 +5,10 @@ package pages_test
 import (
 	"testing"
 
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -49,7 +49,7 @@ func TestStructurePage(t *testing.T) {
 	}
 	selection := func() string {
 		// The bar's items: message, separator, selection, spacer, encoding.
-		return status.Items[2].(*widget.StatusBarLabel).Text
+		return status.Items()[2].(*widget.StatusBarLabel).Text()
 	}
 
 	for _, c := range []struct {
@@ -68,7 +68,7 @@ func TestStructurePage(t *testing.T) {
 
 	open := func() int {
 		n := 0
-		for _, it := range acc.Items {
+		for _, it := range acc.Items() {
 			if it.Open {
 				n++
 			}

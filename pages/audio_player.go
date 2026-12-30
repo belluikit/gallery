@@ -1,4 +1,4 @@
-//go:build !js
+//go:build ignore && !js
 
 package pages
 
@@ -12,14 +12,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/dialog"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/dialog"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/mmedia"
+	"github.com/belluikit/bellui/x/mmedia/v2"
 )
 
 // audioClips are a 12-second rising whole-tone scale from A3, one note per
@@ -55,10 +55,10 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 	slot := container.NewStack()
 	position := widget.NewLabel("")
 	delay := widget.NewLabel("")
-	delay.Wrapping = bellui.TextWrapWord
+	delay.SetWrapping(bellui.TextWrapWord)
 	logLines := []string{}
 	events := widget.NewLabel("")
-	events.Wrapping = bellui.TextWrapWord
+	events.SetWrapping(bellui.TextWrapWord)
 	logf := func(format string, args ...any) {
 		line := time.Now().Format("15:04:05") + "  " + fmt.Sprintf(format, args...)
 		logLines = append([]string{line}, logLines...)
@@ -90,11 +90,11 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 			source = nil
 		}
 	}
-	loop.OnChanged = func(on bool) {
+	loop.SetOnChanged(func(on bool) {
 		if current != nil {
 			current.SetLoop(on)
 		}
-	}
+	})
 	OnLeave(func() {
 		closeCurrent()
 		if server != nil {
@@ -117,10 +117,10 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 				})
 			}),
 		}
-		if loop.Checked {
+		if loop.Checked() {
 			opts = append(opts, mmedia.WithLoop())
 		}
-		if autoPlay.Checked {
+		if autoPlay.Checked() {
 			opts = append(opts, mmedia.WithAutoPlay())
 		}
 		return opts
@@ -146,7 +146,7 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 	overHTTP := widget.NewCheck("Fetch the clip over HTTP", nil)
 	playClip := func(i int) {
 		f := audioFormats[i]
-		if overHTTP.Checked {
+		if overHTTP.Checked() {
 			if server == nil {
 				s, err := startClipServer()
 				if err != nil {
@@ -178,8 +178,8 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 	}
 	format := widget.NewSelect(labels, nil)
 	selectedClip := func() int { return max(0, format.SelectedIndex()) }
-	format.OnChanged = func(string) { playClip(selectedClip()) }
-	overHTTP.OnChanged = func(bool) { playClip(selectedClip()) }
+	format.SetOnChanged(func(string) { playClip(selectedClip()) })
+	overHTTP.SetOnChanged(func(bool) { playClip(selectedClip()) })
 
 	url := widget.NewEntry()
 	url.SetPlaceHolder("http://… or https://… (a file or an HLS playlist)")
@@ -192,7 +192,7 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 			return mmedia.NewAudioPlayerURL(u, append(opts, mmedia.WithNetworkBuffer(buffer))...)
 		})
 	})
-	url.OnSubmitted = func(string) { playURL.OnTapped() }
+	url.OnSubmitted = func(string) { playURL.OnTapped()() }
 
 	openFile := widget.NewButtonWithIcon("Open file…", theme.FolderOpenIcon(), func() {
 		dialog.ShowFileOpen(func(r bellui.URIReadCloser, err error) {
@@ -219,9 +219,9 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 	})
 
 	bufferLine := widget.NewLabel(describeBuffer(buffer))
-	bufferLine.Wrapping = bellui.TextWrapWord
+	bufferLine.SetWrapping(bellui.TextWrapWord)
 	bufferResult := widget.NewLabel("")
-	bufferResult.Wrapping = bellui.TextWrapWord
+	bufferResult.SetWrapping(bellui.TextWrapWord)
 	metered := widget.NewCheck("Metered network", func(on bool) {
 		buffer = usualBuffer
 		if on {
@@ -251,26 +251,26 @@ func AudioPlayerPage(w bellui.Window) core.CanvasObject {
 
 	// The layers' volumes, as they start and while they play.
 	scaleVolume := widget.NewSlider(0, 1)
-	scaleVolume.Step = 0.05
+	scaleVolume.SetStep(0.05)
 	scaleVolume.SetValue(1)
-	scaleVolume.OnChanged = func(v float64) {
+	scaleVolume.SetOnChanged(func(v float64) {
 		if layered != nil {
 			layered.SetLayerVolume("scale", v)
 		}
-	}
+	})
 	droneVolume := widget.NewSlider(0, 1)
-	droneVolume.Step = 0.05
+	droneVolume.SetStep(0.05)
 	droneVolume.SetValue(0.5)
-	droneVolume.OnChanged = func(v float64) {
+	droneVolume.SetOnChanged(func(v float64) {
 		if layered != nil {
 			layered.SetLayerVolume("drone", v)
 		}
-	}
+	})
 	playLayers := widget.NewButtonWithIcon("Play the layers", theme.MediaPlayIcon(), func() {
 		var pb *mmedia.AudioPlayback
 		show("the scale with a drone", func(opts []mmedia.Option) (*mmedia.AudioPlayer, error) {
 			var err error
-			pb, err = openLayers(scaleVolume.Value, droneVolume.Value, opts)
+			pb, err = openLayers(scaleVolume.Value(), droneVolume.Value(), opts)
 			if err != nil {
 				return nil, err
 			}

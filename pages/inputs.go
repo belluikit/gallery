@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // InputsPage shows Text Fields, Checkbox, Radio, Slider, Switch, Chips, NumericEntry, SearchField.
@@ -24,7 +24,7 @@ func InputsPage(_ bellui.Window) core.CanvasObject {
 		widget.NewLabel("Outlined"),
 		outlinedEntry,
 	))
-	textCard.Style = widget.CardStyleOutlined
+	textCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Checkbox & Radio ---
 	check1 := widget.NewCheck("Option A", func(bool) {})
@@ -37,12 +37,12 @@ func InputsPage(_ bellui.Window) core.CanvasObject {
 		container.NewVBox(widget.NewLabel("Checkbox"), check1, check2),
 		container.NewVBox(widget.NewLabel("Radio"), radio),
 	))
-	selCard.Style = widget.CardStyleOutlined
+	selCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Switch ---
 	sw := widget.NewSwitch(func(bool) {})
 	swOn := widget.NewSwitch(func(bool) {})
-	swOn.On = true
+	swOn.SetOnSilently(true)
 	swDisabled := widget.NewSwitch(nil)
 	swDisabled.Disable()
 
@@ -51,23 +51,22 @@ func InputsPage(_ bellui.Window) core.CanvasObject {
 		container.NewVBox(widget.NewLabel("On"), swOn),
 		container.NewVBox(widget.NewLabel("Disabled"), swDisabled),
 	))
-	switchCard.Style = widget.CardStyleOutlined
+	switchCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Slider ---
 	sliderLabel := widget.NewLabel("50")
 	slider := widget.NewSlider(0, 100)
-	slider.Value = 50
-	slider.Step = 1
-	slider.ShowValueIndicator = true
-	slider.OnChanged = func(v float64) { sliderLabel.SetText(fmt.Sprintf("%.0f", v)) }
+	slider.SetValueSilently(50)
+	slider.SetStep(1)
+	slider.SetShowValueIndicator(true)
+	slider.SetOnChanged(func(v float64) { sliderLabel.SetText(fmt.Sprintf("%.0f", v)) })
 
 	tickSlider := widget.NewSlider(0, 5)
-	tickSlider.Step = 1
-	tickSlider.ShowTickMarks = true
+	tickSlider.SetStep(1)
+	tickSlider.SetShowTickMarks(true)
 
 	rangeSlider := widget.NewRangeSlider(0, 100)
-	rangeSlider.LowValue = 20
-	rangeSlider.HighValue = 80
+	rangeSlider.SetValuesSilently(20, 80)
 
 	sliderCard := widget.NewCard("Sliders", "Continuous, discrete, range", container.NewVBox(
 		container.NewHBox(widget.NewLabel("Continuous:"), sliderLabel),
@@ -77,16 +76,16 @@ func InputsPage(_ bellui.Window) core.CanvasObject {
 		widget.NewLabel("Range:"),
 		rangeSlider,
 	))
-	sliderCard.Style = widget.CardStyleOutlined
+	sliderCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Chips ---
 	filter1 := widget.NewFilterChip("Running", func(bool) {})
 	filter2 := widget.NewFilterChip("Cycling", func(bool) {})
-	filter2.Selected = true
+	filter2.SetSelectedSilently(true)
 	assist := widget.NewChip("Get directions", func() {})
 
 	chipCard := widget.NewCard("Chips", "Filter and Assist", container.NewHBox(filter1, filter2, assist))
-	chipCard.Style = widget.CardStyleOutlined
+	chipCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- NumericEntry ---
 	numEntry := widget.NewNumericEntry()
@@ -100,53 +99,59 @@ func InputsPage(_ bellui.Window) core.CanvasObject {
 		widget.NewLabel("Integer:"),
 		intEntry,
 	))
-	numCard.Style = widget.CardStyleOutlined
+	numCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Search ---
 	search := widget.NewSearchField(func(string) {})
 	search.PlaceHolder = "Search..."
 	searchCard := widget.NewCard("Search Field", "Search with clear button", search)
-	searchCard.Style = widget.CardStyleOutlined
+	searchCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- MD3 Date Picker ---
 	datePickerLabel := widget.NewLabel("No date selected")
-	datePickerBtn := &widget.Button{Text: "Pick Date", Style: widget.ButtonStyleOutlined, OnTapped: func() {}}
-	datePickerBtn.OnTapped = func() {
+	datePickerBtn := bellui.With(widget.NewButton("Pick Date", func() {}), func(b *widget.Button) {
+		b.SetStyle(widget.ButtonStyleOutlined)
+	})
+	datePickerBtn.SetOnTapped(func() {
 		widget.ShowDatePicker(time.Now(), func(d time.Time) {
 			datePickerLabel.SetText(d.Format("Jan 2, 2006"))
 		}, bellui.CurrentApp().Driver().AllWindows()[0].Canvas())
-	}
+	})
 	dateCard := widget.NewCard("Date Picker (MD3)", "Calendar grid with month navigation", container.NewVBox(datePickerLabel, datePickerBtn))
-	dateCard.Style = widget.CardStyleOutlined
+	dateCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- MD3 Time Picker ---
 	timePickerLabel := widget.NewLabel("No time selected")
-	timePickerBtn := &widget.Button{Text: "Pick Time", Style: widget.ButtonStyleOutlined, OnTapped: func() {}}
-	timePickerBtn.OnTapped = func() {
+	timePickerBtn := bellui.With(widget.NewButton("Pick Time", func() {}), func(b *widget.Button) {
+		b.SetStyle(widget.ButtonStyleOutlined)
+	})
+	timePickerBtn.SetOnTapped(func() {
 		now := time.Now()
 		widget.ShowTimePicker(now.Hour(), now.Minute(), false, func(h, m int) {
 			timePickerLabel.SetText(fmt.Sprintf("%02d:%02d", h, m))
 		}, bellui.CurrentApp().Driver().AllWindows()[0].Canvas())
-	}
+	})
 	timeCard := widget.NewCard("Time Picker (MD3)", "Clock dial with hour/minute selection", container.NewVBox(timePickerLabel, timePickerBtn))
-	timeCard.Style = widget.CardStyleOutlined
+	timeCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- MD3 DateTime Picker ---
 	dtPickerLabel := widget.NewLabel("No date/time selected")
-	dtPickerBtn := &widget.Button{Text: "Pick Date & Time", Style: widget.ButtonStyleOutlined, OnTapped: func() {}}
-	dtPickerBtn.OnTapped = func() {
+	dtPickerBtn := bellui.With(widget.NewButton("Pick Date & Time", func() {}), func(b *widget.Button) {
+		b.SetStyle(widget.ButtonStyleOutlined)
+	})
+	dtPickerBtn.SetOnTapped(func() {
 		widget.ShowDateTimePicker(time.Now(), false, func(dt time.Time) {
 			dtPickerLabel.SetText(dt.Format("Jan 2, 2006 03:04 PM"))
 		}, bellui.CurrentApp().Driver().AllWindows()[0].Canvas())
-	}
+	})
 	dtCard := widget.NewCard("DateTime Picker (MD3)", "Combined date and time selection", container.NewVBox(dtPickerLabel, dtPickerBtn))
-	dtCard.Style = widget.CardStyleOutlined
+	dtCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Select / Dropdown ---
 	sel := widget.NewSelect([]string{"Option A", "Option B", "Option C"}, func(string) {})
-	sel.PlaceHolder = "Choose an option"
+	sel.SetPlaceHolder("Choose an option")
 	selectCard := widget.NewCard("Dropdown Menu", "Select from options", sel)
-	selectCard.Style = widget.CardStyleOutlined
+	selectCard.SetStyle(widget.CardStyleOutlined)
 
 	return container.NewVBox(textCard, selCard, switchCard, sliderCard, chipCard, numCard, searchCard, dateCard, timeCard, dtCard, selectCard)
 }

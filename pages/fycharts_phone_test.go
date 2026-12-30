@@ -3,14 +3,14 @@ package pages
 import (
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/theme"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/theme"
 
-	"github.com/belluikit/bellui/x/charts/chart"
+	"github.com/belluikit/bellui/x/charts/v2/chart"
 )
 
 // phoneCharts shows the Charts page as main.go hosts it on a Pixel 9a, and
@@ -25,6 +25,7 @@ func phoneCharts(t *testing.T) *container.AppTabs {
 	w := test.NewWindow(nil)
 	t.Cleanup(w.Close)
 	w.Resize(geo.NewSize(411, 923)) // a Pixel 9a in dp
+	t.Cleanup(LeavePage)
 	page := FychartsPage(w)
 	w.SetContent(container.NewScroll(container.NewPadded(page)))
 	var tabs *container.AppTabs
@@ -44,7 +45,7 @@ func walkCharts(o core.CanvasObject, visit func(core.CanvasObject)) {
 	visit(o)
 	switch v := o.(type) {
 	case *bellui.Container:
-		for _, c := range v.Objects {
+		for _, c := range v.Objects() {
 			walkCharts(c, visit)
 		}
 	case *container.Scroll:
@@ -59,7 +60,7 @@ func walkCharts(o core.CanvasObject, visit func(core.CanvasObject)) {
 // Run with -tags mobile.
 func TestChartHeightsOnPhone(t *testing.T) {
 	tabs := phoneCharts(t)
-	for _, it := range tabs.Items {
+	for _, it := range tabs.Items() {
 		tabs.Select(it)
 		var n int
 		walkCharts(it.Content, func(o core.CanvasObject) {

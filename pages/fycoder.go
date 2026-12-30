@@ -1,3 +1,5 @@
+//go:build ignore
+
 // Ported from the former fycoder cmd/demo app.
 package pages
 
@@ -7,14 +9,14 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/layout"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/layout"
+	"github.com/belluikit/bellui/v2/widget"
 
-	xeditor "github.com/belluikit/bellui/x/editor"
-	"github.com/belluikit/bellui/x/editor/highlight/starlark"
+	xeditor "github.com/belluikit/bellui/x/editor/v2"
+	"github.com/belluikit/bellui/x/editor/v2/highlight/starlark"
 )
 
 const fycoderSampleCode = `# Strategy: momentum_scalper
@@ -314,9 +316,9 @@ func bigFycoderFile(n int) string {
 func FycoderPage(_ bellui.Window) core.CanvasObject {
 	// Status bar.
 	cursorLabel := widget.NewLabel("Ln 1, Col 1")
-	cursorLabel.TextStyle = bellui.TextStyle{Monospace: true}
+	cursorLabel.SetTextStyle(bellui.TextStyle{Monospace: true})
 	breakpointLabel := widget.NewLabel("0 breakpoints")
-	breakpointLabel.TextStyle = bellui.TextStyle{Monospace: true}
+	breakpointLabel.SetTextStyle(bellui.TextStyle{Monospace: true})
 	statusLabel := widget.NewLabel("Ready")
 
 	// Breakpoint gutter with status update.
@@ -522,8 +524,8 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 		"Ctrl+Space: Complete  |  Hover or Ctrl+K Ctrl+I: Docs  |  Ctrl+Shift+Space: Signature (Alt+↑/↓ overloads)  |  Cmd/Ctrl+Click: Go to def\n" +
 			"Cmd+F: Find  |  Cmd+S: Save  |  Click a gutter chevron: Fold  |  Click marker: Reveal diagnostic  |  Gray box = redacted secret",
 	)
-	helpLabel.TextStyle = bellui.TextStyle{Monospace: true}
-	helpLabel.Importance = widget.LowImportance
+	helpLabel.SetTextStyle(bellui.TextStyle{Monospace: true})
+	helpLabel.SetImportance(widget.LowImportance)
 
 	content := container.NewBorder(
 		container.NewVBox(toolbar, helpLabel), // top

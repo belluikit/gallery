@@ -5,14 +5,14 @@ import (
 	"math"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // trackpadCard is the Gestures page's pad for the trackpad gestures bellui
@@ -23,14 +23,14 @@ import (
 // at a speed measured on DragEvent.Time.
 func trackpadCard() *widget.Card {
 	status := widget.NewLabel("Scroll, pinch or drag on the pad")
-	status.Wrapping = bellui.TextWrapWord
+	status.SetWrapping(bellui.TextWrapWord)
 	pad := newGesturePad(status.SetText)
 	reset := widget.NewButton("Reset", pad.reset)
 	card := widget.NewCard("Trackpad and Pinch", "Scroll phases, pinch, drag speed", container.NewVBox(
 		note(trackpadHint()),
 		pad, status, container.NewHBox(reset),
 	))
-	card.Style = widget.CardStyleOutlined
+	card.SetStyle(widget.CardStyleOutlined)
 	return card
 }
 
@@ -164,7 +164,7 @@ func (p *gesturePad) moveBy(dx, dy float32) {
 func (p *gesturePad) CreateRenderer() core.WidgetRenderer {
 	p.ExtendBaseWidget(p)
 	r := &gesturePadRenderer{pad: p, bg: canvas.NewRectangle(nil), square: canvas.NewRectangle(nil)}
-	r.bg.CornerRadius = 12
+	r.bg.SetCornerRadius(12)
 	r.Refresh()
 	return r
 }
@@ -177,7 +177,7 @@ type gesturePadRenderer struct {
 func (r *gesturePadRenderer) Layout(size geo.Size) {
 	r.bg.Resize(size)
 	side := gesturePadSquare * r.pad.zoom
-	r.square.CornerRadius = side / 5
+	r.square.SetCornerRadius(side / 5)
 	r.square.Resize(geo.NewSquareSize(side))
 	r.square.Move(geo.NewPos(
 		size.Width/2+r.pad.offset.X-side/2,
@@ -193,8 +193,8 @@ func (r *gesturePadRenderer) MinSize() geo.Size {
 
 func (r *gesturePadRenderer) Refresh() {
 	v := bellui.CurrentApp().Settings().ThemeVariant()
-	r.bg.FillColor = r.pad.Theme().Color(theme.ColorNameSurfaceContainerHighest, v)
-	r.square.FillColor = r.pad.Theme().Color(theme.ColorNamePrimary, v)
+	r.bg.SetFillColor(r.pad.Theme().Color(theme.ColorNameSurfaceContainerHighest, v))
+	r.square.SetFillColor(r.pad.Theme().Color(theme.ColorNamePrimary, v))
 	r.bg.Refresh()
 	r.Layout(r.pad.Size())
 	r.square.Refresh()

@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -32,8 +32,8 @@ func TestGesturesPage(t *testing.T) {
 	label := func(prefix string) string {
 		got := ""
 		walk(page, func(o core.CanvasObject) {
-			if l, ok := o.(*widget.Label); ok && strings.HasPrefix(l.Text, prefix) {
-				got = l.Text
+			if l, ok := o.(*widget.Label); ok && strings.HasPrefix(l.Text(), prefix) {
+				got = l.Text()
 			}
 		})
 		return got
@@ -76,7 +76,7 @@ func TestGesturesPage(t *testing.T) {
 	var note *widget.FAB
 	for _, o := range w.Canvas().Overlays().List() {
 		walk(o, func(c core.CanvasObject) {
-			if e, ok := c.(*widget.FAB); ok && e.Text == "Note" {
+			if e, ok := c.(*widget.FAB); ok && e.Text() == "Note" {
 				note = e
 			}
 		})

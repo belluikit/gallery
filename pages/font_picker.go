@@ -3,10 +3,10 @@ package pages
 import (
 	"fmt"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // FontPickerPage returns the Font Picker demo page.
@@ -23,21 +23,19 @@ func FontPickerPage(w bellui.Window) core.CanvasObject {
 			c.Family, c.Size, nameForWeight(c.Weight), c.Bold, c.Italic, c.Underline))
 	})
 	inlineCard := widget.NewCard("Inline Font Picker", "Select font properties inline", container.NewVBox(picker, resultLabel))
-	inlineCard.Style = widget.CardStyleOutlined
+	inlineCard.SetStyle(widget.CardStyleOutlined)
 
 	// Popup picker
 	popupLabel := widget.NewLabel("No font selected yet")
-	popupBtn := &widget.Button{
-		Text:  "Open Font Picker",
-		Style: widget.ButtonStyleOutlined,
-		OnTapped: func() {
-			widget.ShowFontPickerPopup(config, nil, func(c widget.FontPickerConfig) {
-				popupLabel.SetText(fmt.Sprintf("%s, %.0fpt, %s", c.Family, c.Size, nameForWeight(c.Weight)))
-			}, w.Canvas())
-		},
-	}
+	popupBtn := bellui.With(widget.NewButton("Open Font Picker", func() {
+		widget.ShowFontPickerPopup(config, nil, func(c widget.FontPickerConfig) {
+			popupLabel.SetText(fmt.Sprintf("%s, %.0fpt, %s", c.Family, c.Size, nameForWeight(c.Weight)))
+		}, w.Canvas())
+	}), func(b *widget.Button) {
+		b.SetStyle(widget.ButtonStyleOutlined)
+	})
 	popupCard := widget.NewCard("Font Picker Popup", "Modal dialog variant", container.NewVBox(popupBtn, popupLabel))
-	popupCard.Style = widget.CardStyleOutlined
+	popupCard.SetStyle(widget.CardStyleOutlined)
 
 	return container.NewVBox(inlineCard, popupCard)
 }

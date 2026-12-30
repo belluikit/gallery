@@ -1,4 +1,4 @@
-//go:build !js
+//go:build ignore && !js
 
 package pages
 
@@ -9,7 +9,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/belluikit/bellui/x/mmedia"
+	"github.com/belluikit/bellui/x/mmedia/v2"
 )
 
 // clipServer serves the bundled clips over HTTP from inside the app, so the

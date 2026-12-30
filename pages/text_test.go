@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -36,11 +36,11 @@ func TestTextPage(t *testing.T) {
 				comp = v
 			}
 		case *widget.Check:
-			if v.Text == "Disable everything on this page" {
+			if v.Text() == "Disable everything on this page" {
 				disable = v
 			}
 		case *widget.Label:
-			if strings.HasPrefix(v.Text, "Picked:") {
+			if strings.HasPrefix(v.Text(), "Picked:") {
 				picked = v
 			}
 		}
@@ -74,8 +74,8 @@ func TestTextPage(t *testing.T) {
 		t.Fatal("typing \"ca\" shows no suggestions")
 	}
 	p.HandleKey(&event.KeyEvent{Name: event.KeyReturn})
-	if comp.Text != "canvas" || picked.Text != "Picked: canvas" {
-		t.Errorf("Enter picked %q (%q), want canvas", comp.Text, picked.Text)
+	if comp.Text != "canvas" || picked.Text() != "Picked: canvas" {
+		t.Errorf("Enter picked %q (%q), want canvas", comp.Text, picked.Text())
 	}
 	if popup() != nil {
 		t.Error("the suggestions stay open after a pick")

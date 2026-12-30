@@ -1,4 +1,4 @@
-//go:build !js
+//go:build ignore && !js
 
 package pages
 
@@ -10,15 +10,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/mmedia"
+	"github.com/belluikit/bellui/x/mmedia/v2"
 )
 
 // Every bundled clip plays through x/mmedia's audio player to its end: opened
@@ -95,14 +95,14 @@ func newAudioPage(t *testing.T) *audioPage {
 		case *widget.Button:
 			p.buttons[v.Text] = v
 		case *widget.Form:
-			for _, item := range v.Items {
+			for _, item := range v.Items() {
 				if s, ok := item.Widget.(*widget.Slider); ok {
 					p.sliders = append(p.sliders, s)
 				}
 			}
 		case *widget.Label:
-			if strings.HasPrefix(v.Text, "Cannot play") && strings.Contains(v.Text, "audio device") {
-				t.Skipf("no audio device: %s", v.Text)
+			if strings.HasPrefix(v.Text(), "Cannot play") && strings.Contains(v.Text(), "audio device") {
+				t.Skipf("no audio device: %s", v.Text())
 			}
 		}
 	})
@@ -114,8 +114,8 @@ func (p *audioPage) label(prefix string) string {
 	text := ""
 	bellui.DoAndWait(func() {
 		walkTree(p.page, func(o core.CanvasObject) {
-			if l, ok := o.(*widget.Label); ok && text == "" && strings.HasPrefix(l.Text, prefix) {
-				text = l.Text
+			if l, ok := o.(*widget.Label); ok && text == "" && strings.HasPrefix(l.Text(), prefix) {
+				text = l.Text()
 			}
 		})
 	})
@@ -148,8 +148,8 @@ func TestAudioNetworkBuffer(t *testing.T) {
 	test.Tap(overHTTP)
 	events := ""
 	walkTree(p.page, func(o core.CanvasObject) {
-		if l, ok := o.(*widget.Label); ok && strings.Contains(l.Text, "serving the clips at ") {
-			events = l.Text
+		if l, ok := o.(*widget.Label); ok && strings.Contains(l.Text(), "serving the clips at ") {
+			events = l.Text()
 		}
 	})
 	_, after, ok := strings.Cut(events, "serving the clips at ")

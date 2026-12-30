@@ -4,14 +4,14 @@ import (
 	"fmt"
 	"image/color"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/dialog"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/dialog"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // moreDialogs shows the dialogs #38 didn't list (gallery#47): the colour
@@ -20,15 +20,14 @@ import (
 // one with no title (bellui v1.9.0).
 func moreDialogs(w bellui.Window) core.CanvasObject {
 	status := widget.NewLabel("Nothing chosen yet")
-	status.Wrapping = bellui.TextWrapWord
+	status.SetWrapping(bellui.TextWrapWord)
 
 	// --- Colour picker ---
 	swatch := canvas.NewRectangle(theme.Color(theme.ColorNamePrimary))
-	swatch.CornerRadius = 8
+	swatch.SetCornerRadius(8)
 	swatch.SetMinSize(geo.NewSize(40, 40))
 	picked := func(c color.Color) {
-		swatch.FillColor = c
-		swatch.Refresh()
+		swatch.SetFillColor(c)
 		r, g, b, _ := c.RGBA()
 		status.SetText(fmt.Sprintf("Colour: #%02X%02X%02X", r>>8, g>>8, b>>8))
 	}
@@ -39,7 +38,7 @@ func moreDialogs(w bellui.Window) core.CanvasObject {
 		p := dialog.NewColorPicker("Pick a Colour", "A swatch, or set it exactly", picked, w)
 		p.Advanced = true
 		p.Show()
-		p.SetColor(swatch.FillColor)
+		p.SetColor(swatch.FillColor())
 	})
 
 	// --- Custom dialog: content of your own, one button that closes it ---
@@ -108,7 +107,7 @@ func sizedDialogButton(w bellui.Window) *widget.Button {
 	return widget.NewButton("Sized Dialog", func() {
 		text := widget.NewLabel("This dialog is 90% of the window's width, and never wider than 560. " +
 			"Make the window narrower or wider while it is open: the dialog follows.")
-		text.Wrapping = bellui.TextWrapWord
+		text.SetWrapping(bellui.TextWrapWord)
 		d := dialog.NewCustom("What's New", "Close", text, w)
 		d.SetSizeShare(geo.NewSize(sizedDialogWidth, 0))
 		d.SetMaxSize(geo.NewSize(sizedDialogMax, 0))

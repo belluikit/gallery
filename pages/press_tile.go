@@ -3,13 +3,13 @@ package pages
 import (
 	"image/color"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // pressTile is a widget made outside bellui, from its public API alone, that
@@ -56,8 +56,8 @@ func (t *pressTile) CreateRenderer() core.WidgetRenderer {
 		label: canvas.NewText(t.text, nil),
 		icon:  canvas.NewImageFromResource(nil),
 	}
-	r.bg.CornerRadius = pressTileRadius
-	r.label.TextStyle = theme.TypographyLabelLarge
+	r.bg.SetCornerRadius(pressTileRadius)
+	r.label.SetTextStyle(theme.TypographyLabelLarge)
 	// The shape is asked at each press. It covers the whole tile, in the
 	// colour of the tile's text, and refuses the press while disabled.
 	r.ripple = widget.AttachPress(&t.PressTarget, func() (widget.PressShape, bool) {
@@ -151,15 +151,15 @@ func (r *pressTileRenderer) MinSize() geo.Size {
 
 func (r *pressTileRenderer) Refresh() {
 	if r.tile.Disabled() {
-		r.bg.FillColor = r.color(theme.ColorNameDisabledButton)
-		r.icon.Resource = theme.NewDisabledResource(r.tile.icon)
+		r.bg.SetFillColor(r.color(theme.ColorNameDisabledButton))
+		r.icon.SetResource(theme.NewDisabledResource(r.tile.icon))
 	} else {
-		r.bg.FillColor = r.color(theme.ColorNameSecondaryContainer)
-		r.icon.Resource = theme.NewColoredResource(r.tile.icon, theme.ColorNameOnSecondaryContainer)
+		r.bg.SetFillColor(r.color(theme.ColorNameSecondaryContainer))
+		r.icon.SetResource(theme.NewColoredResource(r.tile.icon, theme.ColorNameOnSecondaryContainer))
 	}
-	r.label.Text = r.tile.text
-	r.label.Color = r.color(r.contentColor())
-	r.label.TextSize = r.tile.Theme().Size(theme.SizeNameText)
+	r.label.SetText(r.tile.text)
+	r.label.SetColor(r.color(r.contentColor()))
+	r.label.SetTextSize(r.tile.Theme().Size(theme.SizeNameText))
 	r.bg.Refresh()
 	r.icon.Refresh()
 	r.label.Refresh()

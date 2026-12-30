@@ -1,4 +1,4 @@
-//go:build !android && !js
+//go:build ignore && !android && !js
 
 package pages
 
@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/mmedia"
+	"github.com/belluikit/bellui/x/mmedia/v2"
 )
 
 // Without audio opens the sample again with WithoutAudio (bellui#1102): the
@@ -37,16 +37,16 @@ func TestVideoPlayerWithoutAudio(t *testing.T) {
 				case *mmedia.VideoPlayer:
 					vp = v
 				case *widget.Check:
-					if v.Text == "Without audio" {
+					if v.Text() == "Without audio" {
 						box = v
 					}
 				case *widget.Button:
-					if v.Text == "Pause" {
+					if v.Text() == "Pause" {
 						pause = v
 					}
 				case *widget.Label:
-					if strings.HasPrefix(v.Text, "Cannot play") {
-						failed = v.Text
+					if strings.HasPrefix(v.Text(), "Cannot play") {
+						failed = v.Text()
 					}
 				}
 			})

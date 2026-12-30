@@ -16,13 +16,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/dialog"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/dialog"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/clair/assistant"
 	"github.com/belluikit/clair/llm"
@@ -62,10 +62,10 @@ Give concise, practical answers with corrected code snippets. Use Go code blocks
 const sampleCode = `package main
 
 import (
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/app"
-	"github.com/belluikit/bellui/widget"
-	"github.com/belluikit/bellui/container"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/app"
+	"github.com/belluikit/bellui/v2/widget"
+	"github.com/belluikit/bellui/v2/container"
 )
 
 func main() {
@@ -114,9 +114,9 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 
 	appendChat := func(role, text string) {
 		header := widget.NewLabel("— " + role + " —")
-		header.TextStyle = bellui.TextStyle{Bold: true}
+		header.SetTextStyle(bellui.TextStyle{Bold: true})
 		body := widget.NewLabel(text)
-		body.Wrapping = bellui.TextWrapWord
+		body.SetWrapping(bellui.TextWrapWord)
 		chatBox.Add(header)
 		chatBox.Add(body)
 		chatBox.Add(widget.NewSeparator())
@@ -128,15 +128,15 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 
 	// Status.
 	statusLabel := widget.NewLabel("Configure API key to enable the assistant.")
-	statusLabel.TextStyle = bellui.TextStyle{Italic: true}
-	statusLabel.Wrapping = bellui.TextWrapWord
+	statusLabel.SetTextStyle(bellui.TextStyle{Italic: true})
+	statusLabel.SetWrapping(bellui.TextWrapWord)
 
 	// Get or create the assistant with the existing Clair KB.
 	assist, err := getClairAssistant()
 	if err != nil {
 		errCard := widget.NewCard("Code Assistant", "Knowledge Base Error",
 			widget.NewLabel(fmt.Sprintf("Failed to initialize: %v", err)))
-		errCard.Style = widget.CardStyleOutlined
+		errCard.SetStyle(widget.CardStyleOutlined)
 		return container.NewVBox(errCard)
 	}
 
@@ -152,14 +152,12 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 	}
 
 	// API key configuration button.
-	configBtn := &widget.Button{
-		Text:  "API Key",
-		Icon:  theme.SettingsIcon(),
-		Style: widget.ButtonStyleOutlined,
-		OnTapped: func() {
-			showAPIKeyDialog(w, a, assist, statusLabel)
-		},
-	}
+	configBtn := bellui.With(widget.NewButton("API Key", func() {
+		showAPIKeyDialog(w, a, assist, statusLabel)
+	}), func(b *widget.Button) {
+		b.SetIcon(theme.SettingsIcon())
+		b.SetStyle(widget.ButtonStyleOutlined)
+	})
 
 	// Send handler.
 	var sending bool
@@ -194,9 +192,11 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 		go func() {
 			stream, err := assist.AI.Ask(context.Background(), fullQuery, editorCtx)
 			if err != nil {
-				statusLabel.SetText(fmt.Sprintf("Error: %v", err))
-				sending = false
-				promptEntry.Enable()
+				bellui.Do(func() {
+					statusLabel.SetText(fmt.Sprintf("Error: %v", err))
+					sending = false
+					promptEntry.Enable()
+				})
 				return
 			}
 
@@ -214,35 +214,36 @@ func CodeAssistantPage(w bellui.Window) core.CanvasObject {
 			}
 			stream.Close()
 
-			if finalText := response.String(); finalText != "" {
-				appendChat("assistant", finalText)
-			}
-			statusLabel.SetText("Ready.")
-			sending = false
-			promptEntry.Enable()
+			finalText := response.String()
+			bellui.Do(func() {
+				if finalText != "" {
+					appendChat("assistant", finalText)
+				}
+				statusLabel.SetText("Ready.")
+				sending = false
+				promptEntry.Enable()
+			})
 		}()
 	}
 
 	promptEntry.OnSubmitted = func(_ string) { doSend() }
 
-	sendBtn := &widget.Button{
-		Text:     "Send",
-		Icon:     theme.MailSendIcon(),
-		Style:    widget.ButtonStyleFilled,
-		OnTapped: doSend,
-	}
+	sendBtn := bellui.With(widget.NewButton("Send", doSend), func(b *widget.Button) {
+		b.SetIcon(theme.MailSendIcon())
+		b.SetStyle(widget.ButtonStyleFilled)
+	})
 
 	// Layout.
 	promptRow := container.NewBorder(nil, nil, nil, container.NewHBox(configBtn, sendBtn), promptEntry)
 
 	editorCard := widget.NewCard("Code Editor", "Sample Go code with several bugs", editor)
-	editorCard.Style = widget.CardStyleOutlined
+	editorCard.SetStyle(widget.CardStyleOutlined)
 
 	chatCard := widget.NewCard(
 		"AI Assistant", "Powered by Claude via Clair",
 		container.NewVBox(chatBox, statusLabel, promptRow),
 	)
-	chatCard.Style = widget.CardStyleOutlined
+	chatCard.SetStyle(widget.CardStyleOutlined)
 
 	return container.NewGridWithColumns(2, editorCard, chatCard)
 }
@@ -266,12 +267,12 @@ func showAPIKeyDialog(w bellui.Window, a bellui.App, assist *assistant.Assistant
 	}
 
 	keyLabel := widget.NewLabel("API Key:")
-	keyLabel.TextStyle = bellui.TextStyle{Bold: true}
+	keyLabel.SetTextStyle(bellui.TextStyle{Bold: true})
 	modelLabel := widget.NewLabel("Model:")
-	modelLabel.TextStyle = bellui.TextStyle{Bold: true}
+	modelLabel.SetTextStyle(bellui.TextStyle{Bold: true})
 
 	testStatus := widget.NewLabel("Enter your API key, then load available models.")
-	testStatus.Wrapping = bellui.TextWrapWord
+	testStatus.SetWrapping(bellui.TextWrapWord)
 
 	var dlg *dialog.CustomDialog
 
@@ -286,26 +287,27 @@ func showAPIKeyDialog(w bellui.Window, a bellui.App, assist *assistant.Assistant
 		go func() {
 			models, err := listModels(key)
 			log.Printf("Loaded %d models, err: %v", len(models), err)
-			if err != nil {
-				testStatus.SetText(fmt.Sprintf("Failed to load models: %v", err))
-				return
-			}
-			prev := modelSelect.Selected
-			modelSelect.Options = models
-			found := false
-			for _, m := range models {
-				if m == prev {
-					found = true
-					break
+			bellui.Do(func() {
+				if err != nil {
+					testStatus.SetText(fmt.Sprintf("Failed to load models: %v", err))
+					return
 				}
-			}
-			if found {
-				modelSelect.SetSelected(prev)
-			} else if len(models) > 0 {
-				modelSelect.SetSelected(models[0])
-			}
-			modelSelect.Refresh()
-			testStatus.SetText(fmt.Sprintf("Loaded %d models.", len(models)))
+				prev := modelSelect.Selected()
+				modelSelect.SetOptions(models)
+				found := false
+				for _, m := range models {
+					if m == prev {
+						found = true
+						break
+					}
+				}
+				if found {
+					modelSelect.SetSelected(prev)
+				} else if len(models) > 0 {
+					modelSelect.SetSelected(models[0])
+				}
+				testStatus.SetText(fmt.Sprintf("Loaded %d models.", len(models)))
+			})
 		}()
 	})
 
@@ -315,7 +317,7 @@ func showAPIKeyDialog(w bellui.Window, a bellui.App, assist *assistant.Assistant
 			testStatus.SetText("Enter a key first.")
 			return
 		}
-		model := modelSelect.Selected
+		model := modelSelect.Selected()
 		if model == "" {
 			testStatus.SetText("Select a model first.")
 			return
@@ -329,17 +331,17 @@ func showAPIKeyDialog(w bellui.Window, a bellui.App, assist *assistant.Assistant
 			if err != nil {
 				msg = fmt.Sprintf("Failed: %v", err)
 			}
-			testStatus.SetText(msg)
+			bellui.Do(func() { testStatus.SetText(msg) })
 		}()
 	})
-	testBtn.Importance = widget.MediumImportance
+	testBtn.SetImportance(widget.MediumImportance)
 
 	saveBtn := widget.NewButton("Save", func() {
 		key := keyEntry.Text
 		if key == "" {
 			return
 		}
-		model := modelSelect.Selected
+		model := modelSelect.Selected()
 		if model == "" {
 			model = availableModels[0]
 		}
@@ -351,7 +353,7 @@ func showAPIKeyDialog(w bellui.Window, a bellui.App, assist *assistant.Assistant
 			dlg.Hide()
 		}
 	})
-	saveBtn.Importance = widget.HighImportance
+	saveBtn.SetImportance(widget.HighImportance)
 
 	cancelBtn := widget.NewButton("Cancel", func() {
 		if dlg != nil {
