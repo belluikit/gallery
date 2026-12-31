@@ -1,8 +1,8 @@
 package pages
 
 import (
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/core"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/core"
 )
 
 // PageDef describes a single gallery destination: the label and icon shown in
@@ -24,7 +24,7 @@ type PageDef struct {
 // see what Show passes it: bellui's test driver has no Release.
 var release = bellui.Release
 
-// Show makes obj the only child of slot and refreshes it. If slot showed
+// Show makes obj the only child of slot. If slot showed
 // something else, Show then hands that to bellui.Release, so the caches let go
 // of it at the next frame. Without the release, content dropped by assigning
 // Objects stays cached until a frame at least a minute later, which an idle
@@ -32,11 +32,10 @@ var release = bellui.Release
 // assignment because it frees what the canvas no longer shows.
 func Show(slot *bellui.Container, obj core.CanvasObject) {
 	var old core.CanvasObject
-	if len(slot.Objects) > 0 {
-		old = slot.Objects[0]
+	if shown := slot.Objects(); len(shown) > 0 {
+		old = shown[0]
 	}
-	slot.Objects = []core.CanvasObject{obj}
-	slot.Refresh()
+	slot.SetObjects(obj)
 	if old != nil && old != obj {
 		release(old)
 	}

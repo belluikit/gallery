@@ -4,14 +4,14 @@ import (
 	"fmt"
 	"image/color"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/layout"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/layout"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // ResponsivePage demos layout.Responsive (fyne #444): children declare a
@@ -21,13 +21,13 @@ func ResponsivePage(_ bellui.Window) core.CanvasObject {
 	intro := widget.NewLabel("Resize the window: each tile declares a width ratio per MD3 size class " +
 		"(compact <600, medium <840, expanded <1200, large <1600, extra-large). " +
 		"Full width when compact, halves when medium, quarters when expanded and beyond.")
-	intro.Wrapping = bellui.TextWrapWord
+	intro.SetWrapping(bellui.TextWrapWord)
 
 	classLabel := widget.NewLabelWithStyle("", bellui.TextAlignCenter, theme.TypographyTitleMedium)
 
 	tile := func(title string, c color.Color) core.CanvasObject {
 		bg := canvas.NewRectangle(c)
-		bg.CornerRadius = theme.Size(theme.SizeNameShapeMedium)
+		bg.SetCornerRadius(theme.Size(theme.SizeNameShapeMedium))
 		bg.SetMinSize(geo.NewSize(0, 90))
 		label := widget.NewLabelWithStyle(title, bellui.TextAlignCenter, bellui.TextStyle{Bold: true})
 		return container.NewStack(bg, container.NewCenter(label))
@@ -73,7 +73,7 @@ func (p *classProbe) Layout(objects []core.CanvasObject, size geo.Size) {
 		}
 	}
 	text := fmt.Sprintf("width %.0f dp — %s", size.Width, class)
-	if p.label.Text != text {
+	if p.label.Text() != text {
 		p.label.SetText(text)
 	}
 }
@@ -83,4 +83,11 @@ func (p *classProbe) MinSize(objects []core.CanvasObject) geo.Size {
 		return geo.Size{}
 	}
 	return objects[0].MinSize()
+}
+
+func (p *classProbe) HeightForWidth(objects []core.CanvasObject, width float32) float32 {
+	if len(objects) == 0 {
+		return 0
+	}
+	return objects[0].HeightForWidth(width)
 }

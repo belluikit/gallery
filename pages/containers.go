@@ -5,13 +5,13 @@ import (
 	"image/color"
 	"math"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // ContainersPage shows the containers the other pages do not: DocTabs,
@@ -24,7 +24,7 @@ func ContainersPage(_ bellui.Window) core.CanvasObject {
 	}
 	section := func(title, subtitle string, objs ...core.CanvasObject) *widget.Card {
 		c := widget.NewCard(title, subtitle, container.NewVBox(objs...))
-		c.Style = widget.CardStyleOutlined
+		c.SetStyle(widget.CardStyleOutlined)
 		return c
 	}
 
@@ -36,13 +36,13 @@ func ContainersPage(_ bellui.Window) core.CanvasObject {
 		container.NewTabItem("Draft 2", widget.NewLabel("The second draft.")),
 		container.NewTabItem("Draft 3", widget.NewLabel("The third draft.")),
 	)
-	docs.CreateTab = func() *container.TabItem {
+	docs.SetCreateTab(func() *container.TabItem {
 		docNo++
 		return container.NewTabItem(fmt.Sprintf("Draft %d", docNo), widget.NewLabel("A new draft."))
-	}
-	count := func(*container.TabItem) { docStatus.SetText(fmt.Sprintf("%d documents open", len(docs.Items))) }
-	docs.OnClosed = count
-	docs.OnSelected = count
+	})
+	count := func(*container.TabItem) { docStatus.SetText(fmt.Sprintf("%d documents open", len(docs.Items()))) }
+	docs.SetOnClosed(count)
+	docs.SetOnSelected(count)
 	docCard := section("Doc Tabs", "Tabs you can close and add",
 		note("Close a tab with its ×; the + makes a new one."), box(300, 120, docs), docStatus)
 
@@ -63,7 +63,7 @@ func ContainersPage(_ bellui.Window) core.CanvasObject {
 		widget.NewCard("", "", widget.NewLabel("Middle")),
 		widget.NewCard("", "", widget.NewLabel("Right")),
 	)
-	hpaned.Weights = []float64{1, 2, 1}
+	hpaned.SetWeights(1, 2, 1)
 	vpaned := container.NewVPaned(
 		widget.NewCard("", "", widget.NewLabel("Top")),
 		widget.NewCard("", "", widget.NewLabel("Bottom")),
@@ -136,12 +136,12 @@ func ContainersPage(_ bellui.Window) core.CanvasObject {
 	faded := container.NewOpacity(widget.NewCard("Faded card", "Its whole content fades as one", widget.NewButton("A button inside", nil)), 0.6)
 	opacityLabel := widget.NewLabel("Opacity: 0.6")
 	slider := widget.NewSlider(0, 1)
-	slider.Step = 0.05
+	slider.SetStep(0.05)
 	slider.SetValue(0.6)
-	slider.OnChanged = func(v float64) {
+	slider.SetOnChanged(func(v float64) {
 		faded.SetOpacity(float32(v))
 		opacityLabel.SetText(fmt.Sprintf("Opacity: %.2f", v))
-	}
+	})
 	opacityCard := section("Opacity", "A group drawn see-through",
 		note("The card and everything in it fade together, so overlapping parts don't show through each other."),
 		faded, slider, opacityLabel)

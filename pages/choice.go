@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // ChoicePage shows the widgets for picking from a set of options: ChipGroup,
@@ -18,28 +18,28 @@ func ChoicePage(_ bellui.Window) core.CanvasObject {
 
 	// --- Chip groups ---
 	single := widget.NewChipGroup([]string{"Small", "Medium", "Large"}, false, nil)
-	single.Required = true
+	single.SetRequired(true)
 	single.SetSelected([]string{"Medium"})
 	singleStatus := widget.NewLabel("Size: Medium")
-	single.OnChanged = func(sel []string) { singleStatus.SetText("Size: " + joinOrNone(sel)) }
+	single.SetOnChanged(func(sel []string) { singleStatus.SetText("Size: " + joinOrNone(sel)) })
 
 	multi := widget.NewChipGroup([]string{"Running", "Cycling", "Swimming", "Hiking", "Climbing", "Rowing"}, true, nil)
 	multiStatus := widget.NewLabel("Activities: none")
-	multi.OnChanged = func(sel []string) { multiStatus.SetText("Activities: " + joinOrNone(sel)) }
+	multi.SetOnChanged(func(sel []string) { multiStatus.SetText("Activities: " + joinOrNone(sel)) })
 
 	three := widget.NewChipGroup([]string{"Rock", "Jazz", "Pop", "Folk", "Classical", "Electronic"}, true, nil)
-	three.Excludable = true
+	three.SetExcludable(true)
 	threeStatus := widget.NewLabel("")
-	threeStatus.Wrapping = bellui.TextWrapWord
+	threeStatus.SetWrapping(bellui.TextWrapWord)
 	last := "nothing yet"
 	showThree := func() {
 		threeStatus.SetText(fmt.Sprintf("Include: %s\nExclude: %s\nLast change: %s",
-			joinOrNone(three.Selected), joinOrNone(three.Excluded), last))
+			joinOrNone(three.Selected()), joinOrNone(three.Excluded()), last))
 	}
-	three.OnStateChanged = func(opt string, s widget.ChipState) {
+	three.SetOnStateChanged(func(opt string, s widget.ChipState) {
 		last = opt + " is now " + chipStateName(s)
 		showThree()
-	}
+	})
 	showThree()
 
 	align := widget.NewSelect([]string{"Start", "Center", "End"}, func(s string) {
@@ -47,8 +47,7 @@ func ChoicePage(_ bellui.Window) core.CanvasObject {
 			"Start": bellui.TextAlignLeading, "Center": bellui.TextAlignCenter, "End": bellui.TextAlignTrailing,
 		}[s]
 		for _, g := range []*widget.ChipGroup{single, multi, three} {
-			g.Alignment = a
-			g.Refresh()
+			g.SetAlignment(a)
 		}
 	})
 	align.SetSelected("Start")
@@ -64,19 +63,19 @@ func ChoicePage(_ bellui.Window) core.CanvasObject {
 		widget.NewSeparator(),
 		container.NewHBox(widget.NewLabel("Rows aligned at"), align),
 	))
-	chipCard.Style = widget.CardStyleOutlined
+	chipCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Check groups ---
 	vertical := widget.NewCheckGroup([]string{"Email", "SMS", "Push notifications"}, nil)
 	vertical.SetSelected([]string{"Email"})
 	horizontal := widget.NewCheckGroup([]string{"Mo", "Tu", "We", "Th", "Fr"}, nil)
-	horizontal.Horizontal = true
+	horizontal.SetHorizontal(true)
 	horizontal.SetSelected([]string{"Mo", "We", "Fr"})
 	required := widget.NewCheckGroup([]string{"Terms of service", "Privacy policy"}, nil)
-	required.Required = true
+	required.SetRequired(true)
 	required.SetSelected([]string{"Terms of service"})
 	checkStatus := widget.NewLabel("Notify by: Email")
-	vertical.OnChanged = func(sel []string) { checkStatus.SetText("Notify by: " + joinOrNone(sel)) }
+	vertical.SetOnChanged(func(sel []string) { checkStatus.SetText("Notify by: " + joinOrNone(sel)) })
 	disableables = append(disableables, vertical, horizontal, required)
 
 	checkCard := widget.NewCard("Check Group", "Checkboxes for a set", container.NewVBox(
@@ -84,17 +83,17 @@ func ChoicePage(_ bellui.Window) core.CanvasObject {
 		widget.NewLabel("Horizontal:"), horizontal,
 		note("Required (the last one can't be unticked):"), required,
 	))
-	checkCard.Style = widget.CardStyleOutlined
+	checkCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Spin boxes ---
 	count := widget.NewSpinBox(0, 10, 1)
 	count.SetValue(3)
 	countStatus := widget.NewLabel("Guests: 3")
-	count.OnChanged = func(v float64) { countStatus.SetText(fmt.Sprintf("Guests: %.0f", v)) }
+	count.SetOnChanged(func(v float64) { countStatus.SetText(fmt.Sprintf("Guests: %.0f", v)) })
 	speed := widget.NewSpinBox(0, 5, 0.25)
 	speed.SetValue(1.5)
 	speedStatus := widget.NewLabel("Speed: 1.50×")
-	speed.OnChanged = func(v float64) { speedStatus.SetText(fmt.Sprintf("Speed: %.2f×", v)) }
+	speed.SetOnChanged(func(v float64) { speedStatus.SetText(fmt.Sprintf("Speed: %.2f×", v)) })
 	disableables = append(disableables, count, speed)
 
 	spinCard := widget.NewCard("Spin Box", "A number with step buttons", container.NewVBox(
@@ -102,7 +101,7 @@ func ChoicePage(_ bellui.Window) core.CanvasObject {
 		widget.NewLabel("Whole numbers, 0 to 10:"), container.NewHBox(count, countStatus),
 		widget.NewLabel("Steps of 0.25, 0 to 5:"), container.NewHBox(speed, speedStatus),
 	))
-	spinCard.Style = widget.CardStyleOutlined
+	spinCard.SetStyle(widget.CardStyleOutlined)
 
 	disable := widget.NewCheck("Disable everything on this page", func(on bool) {
 		for _, d := range disableables {

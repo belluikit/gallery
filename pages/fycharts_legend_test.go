@@ -4,15 +4,15 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/theme"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/theme"
 
-	"github.com/belluikit/bellui/x/charts/chart"
+	"github.com/belluikit/bellui/x/charts/v2/chart"
 )
 
 // TestChartLegendsClearAxisLabels: no chart on the Charts page draws its
@@ -37,6 +37,7 @@ func chartLegendsClearAxisLabels(t *testing.T, size geo.Size) {
 	w := test.NewWindow(nil)
 	t.Cleanup(w.Close)
 	w.Resize(size)
+	t.Cleanup(LeavePage)
 	page := FychartsPage(w)
 	w.SetContent(container.NewScroll(container.NewPadded(page)))
 	var tabs *container.AppTabs
@@ -49,8 +50,9 @@ func chartLegendsClearAxisLabels(t *testing.T, size geo.Size) {
 		t.Fatal("no tabs on the Charts page")
 	}
 	checked := 0
-	for _, it := range tabs.Items {
+	for _, it := range tabs.Items() {
 		tabs.Select(it)
+		test.Frame(w.Canvas())
 		walkCharts(it.Content, func(o core.CanvasObject) {
 			var charts []*chart.Chart
 			switch v := o.(type) {
@@ -96,13 +98,13 @@ func legendOverAxis(t *testing.T, tab string, c *chart.Chart) bool {
 	walk = func(o core.CanvasObject) {
 		switch v := o.(type) {
 		case *canvas.Text:
-			if names[v.Text] {
+			if names[v.Text()] {
 				legend = append(legend, v)
-			} else if ticks[v.Text] {
+			} else if ticks[v.Text()] {
 				axisLabels = append(axisLabels, v)
 			}
 		case *bellui.Container:
-			for _, k := range v.Objects {
+			for _, k := range v.Objects() {
 				walk(k)
 			}
 		}
@@ -121,7 +123,7 @@ func legendOverAxis(t *testing.T, tab string, c *chart.Chart) bool {
 		for _, a := range axisLabels {
 			if overlap(l, a) {
 				t.Errorf("%s, %q: legend label %q at %v overlaps axis label %q at %v",
-					tab, title, l.Text, l.Position(), a.Text, a.Position())
+					tab, title, l.Text(), l.Position(), a.Text(), a.Position())
 			}
 		}
 	}

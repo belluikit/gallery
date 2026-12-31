@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -20,7 +20,7 @@ func walk(o core.CanvasObject, f func(core.CanvasObject)) {
 	f(o)
 	switch v := o.(type) {
 	case *bellui.Container:
-		for _, c := range v.Objects {
+		for _, c := range v.Objects() {
 			walk(c, f)
 		}
 	case core.Widget:
@@ -48,7 +48,7 @@ func TestChoicePage(t *testing.T) {
 		case *widget.ChipGroup:
 			groups = append(groups, v)
 		case *widget.Check:
-			if v.Text == "Disable everything on this page" {
+			if v.Text() == "Disable everything on this page" {
 				disable = v
 			}
 		case *widget.Label:
@@ -63,7 +63,7 @@ func TestChoicePage(t *testing.T) {
 		t.Fatalf("found %d chip groups and disable box %v", len(groups), disable != nil)
 	}
 	three := groups[2]
-	if !three.Excludable || !three.Multiple {
+	if !three.Excludable() || !three.Multiple() {
 		t.Fatal("the third group is not the three-state one")
 	}
 
@@ -71,8 +71,8 @@ func TestChoicePage(t *testing.T) {
 	three.SetExcluded([]string{"Pop"})
 	status := ""
 	for _, l := range labels {
-		if strings.HasPrefix(l.Text, "Include:") {
-			status = l.Text
+		if strings.HasPrefix(l.Text(), "Include:") {
+			status = l.Text()
 		}
 	}
 	want := "Include: Jazz\nExclude: Pop\nLast change: Pop is now excluded"

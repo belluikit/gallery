@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -33,7 +33,7 @@ func TestTrackpadPad(t *testing.T) {
 		if _, ok := o.(event.Pinchable); ok {
 			pad = o
 		}
-		if l, ok := o.(*widget.Label); ok && strings.HasPrefix(l.Text, "Scroll, pinch or drag") {
+		if l, ok := o.(*widget.Label); ok && strings.HasPrefix(l.Text(), "Scroll, pinch or drag") {
 			status = l
 		}
 	})
@@ -51,8 +51,8 @@ func TestTrackpadPad(t *testing.T) {
 	}
 	says := func(what, want string) {
 		t.Helper()
-		if status.Text != want {
-			t.Errorf("after %s the pad says %q, want %q", what, status.Text, want)
+		if status.Text() != want {
+			t.Errorf("after %s the pad says %q, want %q", what, status.Text(), want)
 		}
 	}
 

@@ -3,12 +3,12 @@ package pages
 import (
 	_ "embed"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // earthGif is the rotating-earth test image from the bellui repository
@@ -55,12 +55,12 @@ func AnimatedGifPage(_ bellui.Window) core.CanvasObject {
 	note := widget.NewLabel("The gif plays at its own cadence (44 frames × 90 ms here) on the canvas " +
 		"animation ticker — no goroutine, and playback pauses with the window. The toolbar's " +
 		"play/pause button is a TwoStateToolbarAction, also new in this release.")
-	note.Wrapping = bellui.TextWrapWord
+	note.SetWrapping(bellui.TextWrapWord)
 
 	gif.Start()
 	card := widget.NewCard("Animated GIF", "widget.AnimatedGif + TwoStateToolbarAction",
 		container.NewVBox(toolbar, container.NewCenter(gif), status))
-	card.Style = widget.CardStyleOutlined
+	card.SetStyle(widget.CardStyleOutlined)
 
 	return container.NewVBox(note, card)
 }

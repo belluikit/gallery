@@ -4,12 +4,12 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // TextPage shows the text widgets the other pages do not: SelectEntry,
@@ -21,14 +21,14 @@ func TextPage(w bellui.Window) core.CanvasObject {
 	// --- Select entry ---
 	selEntryStatus := widget.NewLabel("Fruit: none")
 	selEntry := widget.NewSelectEntry([]string{"Apple", "Banana", "Cherry", "Mango", "Orange"})
-	selEntry.PlaceHolder = "Type a fruit, or pick one"
-	selEntry.OnChanged = func(s string) { selEntryStatus.SetText("Fruit: " + orNone(s)) }
+	selEntry.SetPlaceHolder("Type a fruit, or pick one")
+	selEntry.SetOnChanged(func(s string) { selEntryStatus.SetText("Fruit: " + orNone(s)) })
 	disableables = append(disableables, selEntry)
 	selEntryCard := widget.NewCard("Select Entry", "Type, or pick from a list", container.NewVBox(
 		note("A text field with a list of suggestions behind its button; any text is allowed."),
 		selEntry, selEntryStatus,
 	))
-	selEntryCard.Style = widget.CardStyleOutlined
+	selEntryCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Search select ---
 	searchStatus := widget.NewLabel("Country: none")
@@ -37,13 +37,13 @@ func TextPage(w bellui.Window) core.CanvasObject {
 		"Japan", "Kenya", "Mexico", "Netherlands", "Norway", "Portugal", "Spain",
 	}, func(s string) { searchStatus.SetText("Country: " + orNone(s)) })
 	search.SetPreferred([]string{"Japan", "Portugal"})
-	search.PlaceHolder = "Choose a country"
+	search.SetPlaceHolder("Choose a country")
 	disableables = append(disableables, search)
 	searchCard := widget.NewCard("Search Select", "A dropdown you can search", container.NewVBox(
 		note("Open it and type to filter. Japan and Portugal are preferred: they come first, above a divider."),
 		search, searchStatus,
 	))
-	searchCard.Style = widget.CardStyleOutlined
+	searchCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Completion popup ---
 	words := []widget.CompletionItem{
@@ -57,16 +57,16 @@ func TextPage(w bellui.Window) core.CanvasObject {
 		{Text: "container", Detail: "package"},
 	}
 	compEntry := widget.NewEntry()
-	compEntry.PlaceHolder = "Type b or c"
+	compEntry.SetPlaceHolder("Type b or c")
 	compStatus := widget.NewLabel("Picked: none")
 	popup := widget.NewCompletionPopup(w.Canvas(), nil)
-	popup.KeepHostFocus = true
-	popup.OnSelected = func(_ int, item widget.CompletionItem) {
+	popup.SetKeepHostFocus(true)
+	popup.SetOnSelected(func(_ int, item widget.CompletionItem) {
 		compEntry.SetText(item.Text)
 		compStatus.SetText("Picked: " + item.Text)
 		popup.Hide()
-	}
-	compEntry.OnChanged = func(s string) {
+	})
+	compEntry.SetOnChanged(func(s string) {
 		var matches []widget.CompletionItem
 		if s != "" {
 			for _, it := range words {
@@ -82,17 +82,17 @@ func TextPage(w bellui.Window) core.CanvasObject {
 		popup.SetItems(matches)
 		pos := bellui.CurrentApp().Driver().AbsolutePositionForObject(compEntry)
 		popup.ShowAtCaret(geo.Rectangle{Pos: pos, Size: compEntry.Size()})
-	}
+	})
 	disableables = append(disableables, compEntry)
 	compCard := widget.NewCard("Completion Popup", "Suggestions as you type", container.NewVBox(
 		note("The app supplies the suggestions; here, words starting with what you typed. Arrow keys and Enter pick one, Escape closes it."),
 		compEntry, compStatus,
 	))
-	compCard.Style = widget.CardStyleOutlined
+	compCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Rich entry ---
 	rich := widget.NewRichEntry()
-	rich.Wrapping = bellui.TextWrapWord // a long line is otherwise drawn past the box
+	rich.SetWrapping(bellui.TextWrapWord) // a long line is otherwise drawn past the box
 	rich.SetSegments([]widget.RichTextSegment{
 		&widget.TextSegment{Style: widget.RichTextStyleInline, Text: "Select some of this text, then make it "},
 		&widget.TextSegment{Style: widget.RichTextStyleStrong, Text: "bold"},
@@ -105,7 +105,7 @@ func TextPage(w bellui.Window) core.CanvasObject {
 	richBox := container.NewGridWrap(geo.NewSize(300, 110), rich)
 	styleButton := func(label string, style widget.RichTextStyle) *widget.Button {
 		b := widget.NewButton(label, func() { rich.ApplyStyle(style) })
-		b.Importance = widget.LowImportance
+		b.SetImportance(widget.LowImportance)
 		return b
 	}
 	richTools := container.NewHBox(
@@ -117,14 +117,14 @@ func TextPage(w bellui.Window) core.CanvasObject {
 	)
 	disableables = append(disableables, rich)
 	richCard := widget.NewCard("Rich Entry", "Editable text with styles", container.NewVBox(richTools, richBox))
-	richCard.Style = widget.CardStyleOutlined
+	richCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Rich text: HTML ---
 	fromHTML := widget.NewRichTextFromHTML(`<h3>From HTML</h3>
 <p>Paragraphs with <b>bold</b>, <i>italic</i> and <code>code</code>, and a <a href="https://bellui.io">link</a>.</p>
 <ul><li>A list item</li><li>Another one</li></ul>
 <blockquote>Remote content, such as images, is off unless the app allows it.</blockquote>`)
-	fromHTML.Wrapping = bellui.TextWrapWord
+	fromHTML.SetWrapping(bellui.TextWrapWord)
 
 	// --- Rich text: segments ---
 	link, _ := url.Parse("https://bellui.io")
@@ -148,22 +148,22 @@ func TextPage(w bellui.Window) core.CanvasObject {
 			Rows:   [][]string{{"RichText", "1.0"}, {"ChipGroup", "1.3"}},
 		},
 	)
-	fromSegments.Wrapping = bellui.TextWrapWord
+	fromSegments.SetWrapping(bellui.TextWrapWord)
 	richTextCard := widget.NewCard("Rich Text", "Styled text, read-only", container.NewVBox(
 		fromHTML, widget.NewSeparator(), fromSegments,
 	))
-	richTextCard.Style = widget.CardStyleOutlined
+	richTextCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Text grid ---
 	grid := widget.NewTextGridFromString("package main\n\nfunc main() {\n\tprintln(\"hello\")  \n}\n")
-	grid.ShowLineNumbers = true
-	grid.ShowWhitespace = true
+	grid.SetShowLineNumbers(true)
+	grid.SetShowWhitespace(true)
 	grid.SetRowStyle(2, &widget.CustomTextGridStyle{BGColor: theme.Color(theme.ColorNameSelection)})
 	gridCard := widget.NewCard("Text Grid", "A monospaced grid of cells", container.NewVBox(
 		note("For code previews and terminals: line numbers, visible whitespace, and a style per cell (line 3 is highlighted)."),
 		grid,
 	))
-	gridCard.Style = widget.CardStyleOutlined
+	gridCard.SetStyle(widget.CardStyleOutlined)
 
 	disable := widget.NewCheck("Disable everything on this page", func(on bool) {
 		for _, d := range disableables {

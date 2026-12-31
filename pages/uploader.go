@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/data/binding"
-	"github.com/belluikit/bellui/dialog"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/data/binding"
+	"github.com/belluikit/bellui/v2/dialog"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/uploader/sdk"
 )
@@ -33,7 +33,7 @@ func UploaderPage(w bellui.Window) core.CanvasObject {
 	statusText := binding.NewString()
 	statusText.Set("Not connected — start an uploader server and click Connect")
 	statusLabel := widget.NewLabelWithData(statusText)
-	statusLabel.Truncation = bellui.TextTruncateEllipsis
+	statusLabel.SetTruncation(bellui.TextTruncateEllipsis)
 	// The binding has already drawn the label, so it measures the whole
 	// text until a refresh applies the truncation: 391 dp, more than a
 	// phone has (gallery#51).
@@ -42,7 +42,7 @@ func UploaderPage(w bellui.Window) core.CanvasObject {
 	fileIDText := binding.NewString()
 	fileIDText.Set("File ID: (none)")
 	fileIDLabel := widget.NewLabelWithData(fileIDText)
-	fileIDLabel.Truncation = bellui.TextTruncateEllipsis
+	fileIDLabel.SetTruncation(bellui.TextTruncateEllipsis)
 	fileIDLabel.Refresh()
 
 	progressVal := binding.NewFloat()
@@ -59,7 +59,7 @@ func UploaderPage(w bellui.Window) core.CanvasObject {
 			client = nil
 		}
 		mu.Unlock()
-		c, err := sdk.New(serverEntry.Text)
+		c, err := sdk.New(serverEntry.Text())
 		if err != nil {
 			statusText.Set(fmt.Sprintf("Connection failed: %v", err))
 			return
@@ -67,7 +67,7 @@ func UploaderPage(w bellui.Window) core.CanvasObject {
 		mu.Lock()
 		client = c
 		mu.Unlock()
-		statusText.Set("Connected to " + serverEntry.Text)
+		statusText.Set("Connected to " + serverEntry.Text())
 	})
 
 	// --- Upload ---

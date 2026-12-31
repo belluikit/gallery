@@ -6,13 +6,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
-	xeditor "github.com/belluikit/bellui/x/editor"
+	xeditor "github.com/belluikit/bellui/x/editor/v2"
 )
 
 // The code editor page draws each of its diagnostics in the gutter: the
@@ -24,9 +24,9 @@ func TestFycoderGutterShowsTheDiagnostics(t *testing.T) {
 	w := test.NewTempWindow(t, nil)
 	ed := fycoderEditor(t, FycoderPage(w))
 
-	gutter, ok := ed.Gutter.(*xeditor.CompositeGutter)
+	gutter, ok := ed.Gutter().(*xeditor.CompositeGutter)
 	if !ok {
-		t.Fatalf("the editor's gutter is a %T, not a composite", ed.Gutter)
+		t.Fatalf("the editor's gutter is a %T, not a composite", ed.Gutter())
 	}
 	inGutter := false
 	for _, p := range gutter.Providers() {
@@ -77,7 +77,7 @@ func TestFycoderMarksTheRowsThatMatch(t *testing.T) {
 	ed := fycoderEditor(t, page)
 
 	var marked *xeditor.SearchHighlightDecorator
-	for _, d := range ed.Decorators {
+	for _, d := range ed.Decorators() {
 		if s, ok := d.(*xeditor.SearchHighlightDecorator); ok {
 			marked = s
 		}
@@ -87,7 +87,7 @@ func TestFycoderMarksTheRowsThatMatch(t *testing.T) {
 	}
 	var field *widget.Entry
 	walkPage(page, func(o core.CanvasObject) {
-		if e, ok := o.(*widget.Entry); ok && e.PlaceHolder == "Mark rows containing…" {
+		if e, ok := o.(*widget.Entry); ok && e.PlaceHolder() == "Mark rows containing…" {
 			field = e
 		}
 	})
@@ -107,26 +107,26 @@ func TestFycoderMarksTheRowsThatMatch(t *testing.T) {
 	}
 
 	test.Type(field, query)
-	if len(marked.Rows) != len(want) {
-		t.Errorf("%d rows marked, want %d", len(marked.Rows), len(want))
+	if len(marked.Rows()) != len(want) {
+		t.Errorf("%d rows marked, want %d", len(marked.Rows()), len(want))
 	}
 	for line := range want {
-		if !marked.Rows[line] {
+		if !marked.Rows()[line] {
 			t.Errorf("line %d contains %q but isn't marked", line, query)
 		}
 		if marked.Decorate(line, geo.Position{}, geo.NewSize(100, 20)) == nil {
 			t.Errorf("line %d is marked but the decorator draws nothing on it", line)
 		}
 	}
-	for line := range marked.Rows {
+	for line := range marked.Rows() {
 		if !want[line] {
 			t.Errorf("line %d is marked but doesn't contain %q", line, query)
 		}
 	}
 
 	field.SetText("")
-	if len(marked.Rows) != 0 {
-		t.Errorf("%d rows still marked after the field was cleared", len(marked.Rows))
+	if len(marked.Rows()) != 0 {
+		t.Errorf("%d rows still marked after the field was cleared", len(marked.Rows()))
 	}
 }
 
@@ -143,4 +143,29 @@ func fycoderEditor(t *testing.T, page core.CanvasObject) *xeditor.Editor {
 		t.Fatal("no editor on the page")
 	}
 	return ed
+}
+
+// The caret's line is highlighted from the start, and again where it goes.
+// OnCursorChanged tells of moves only, not of where the caret starts.
+func TestFycoderHighlightsTheCaretsLine(t *testing.T) {
+	test.NewTempApp(t)
+	w := test.NewTempWindow(t, nil)
+	ed := fycoderEditor(t, FycoderPage(w))
+
+	var line *xeditor.CurrentLineDecorator
+	for _, d := range ed.Decorators() {
+		if c, ok := d.(*xeditor.CurrentLineDecorator); ok {
+			line = c
+		}
+	}
+	if line == nil {
+		t.Fatal("the editor has no CurrentLineDecorator")
+	}
+	if line.Row() != 1 {
+		t.Errorf("line %d is highlighted at the start, not line 1", line.Row())
+	}
+	ed.SetCursorPos(4, 0)
+	if line.Row() != 5 {
+		t.Errorf("line %d is highlighted with the caret on line 5", line.Row())
+	}
 }

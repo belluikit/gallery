@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/tables"
+	"github.com/belluikit/bellui/x/tables/v2"
 )
 
 // unreadMark is the Unread column's cell for a message not yet read.
@@ -51,7 +51,7 @@ func sampleInbox() []map[string]any {
 func makeSwipeTab() core.CanvasObject {
 	inbox := sampleInbox()
 	status := widget.NewLabel("Last action: none yet.")
-	status.Wrapping = bellui.TextWrapWord
+	status.SetWrapping(bellui.TextWrapWord)
 
 	grid := tables.NewDataGrid(
 		[]*tables.ColumnDef{
@@ -66,7 +66,7 @@ func makeSwipeTab() core.CanvasObject {
 		func(row int) any { return inbox[row] },
 	)
 
-	grid.LeadingSwipeActions = func(int) []tables.RowSwipeAction {
+	grid.SetLeadingSwipeActions(func(int) []tables.RowSwipeAction {
 		return []tables.RowSwipeAction{{
 			Label:      "Reply",
 			Icon:       theme.MailReplyIcon(),
@@ -75,9 +75,9 @@ func makeSwipeTab() core.CanvasObject {
 				status.SetText(fmt.Sprintf("Last action: reply to %s.", inbox[row]["from"]))
 			},
 		}}
-	}
+	})
 	// The first action of a side is the outermost; only it can be FullSwipe.
-	grid.TrailingSwipeActions = func(row int) []tables.RowSwipeAction {
+	grid.SetTrailingSwipeActions(func(row int) []tables.RowSwipeAction {
 		read := tables.RowSwipeAction{
 			Label: "Mark read",
 			Icon:  theme.VisibilityIcon(),
@@ -113,7 +113,7 @@ func makeSwipeTab() core.CanvasObject {
 			},
 			read,
 		}
-	}
+	})
 
 	restore := widget.NewButtonWithIcon("Restore inbox", theme.ViewRefreshIcon(), func() {
 		inbox = sampleInbox()

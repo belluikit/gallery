@@ -6,18 +6,18 @@ import (
 	"image/color"
 	"maps"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/dialog"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/dialog"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/dag/dag"
-	"github.com/belluikit/bellui/x/dag/dagwidget"
+	"github.com/belluikit/bellui/x/dag/v2/dag"
+	"github.com/belluikit/bellui/x/dag/v2/dagwidget"
 )
 
 // DAGEditorPage demos x/dag: a data pipeline on the interactive canvas, with
@@ -28,10 +28,9 @@ import (
 func DAGEditorPage(w bellui.Window) core.CanvasObject {
 	reg := dagRegistry()
 	c := dagwidget.NewDAGCanvas(dagPipeline(reg))
-	c.NodeStyler = dagStyler
-	c.RefreshNodeStyles()
-	c.Zoom = 0.5 // the whole pipeline fits beside the side tabs at the default window size
-	c.Offset = geo.NewPos(5, 0)
+	c.SetNodeStyler(dagStyler)
+	c.SetZoom(0.5) // the whole pipeline fits beside the side tabs at the default window size
+	c.SetOffset(geo.NewPos(5, 0))
 
 	// The properties panel sits in a slot and is made anew for each thing it
 	// shows: x/dag v1.2.0's panel does not redraw its fields when it is
@@ -39,8 +38,8 @@ func DAGEditorPage(w bellui.Window) core.CanvasObject {
 	// node's fields (belluikit/bellui#638).
 	panelSlot := container.NewStack()
 	showInPanel := func(set func(*dagwidget.PropertiesPanel)) {
-		p := dagwidget.NewPropertiesPanel(reg, c.Commands)
-		p.CanvasRef = c // gives the panel its Name field, and its edits the canvas's undo stack
+		p := dagwidget.NewPropertiesPanel(reg, c.Commands())
+		p.SetCanvasRef(c) // gives the panel its Name field, and its edits the canvas's undo stack
 		set(p)
 		Show(panelSlot, p)
 	}
@@ -60,7 +59,7 @@ func DAGEditorPage(w bellui.Window) core.CanvasObject {
 	setSelection := func(show func(*dagwidget.PropertiesPanel)) {
 		selected = func() { showInPanel(show) }
 		selected()
-		if c.Capabilities != (dagwidget.Capabilities{}) {
+		if c.Capabilities() != (dagwidget.Capabilities{}) {
 			deleteBtn.Enable()
 		}
 		showPanel()
@@ -69,66 +68,65 @@ func DAGEditorPage(w bellui.Window) core.CanvasObject {
 	// node is selected. It runs again on every graph change, so the line
 	// follows a rename from the menu or the panel, and an undo or redo.
 	var nodeStatus func()
-	c.OnGraphChanged = func() {
+	c.SetOnGraphChanged(func() {
 		if nodeStatus != nil {
 			nodeStatus()
 		}
-	}
-	c.OnNodeSelected = func(id string) {
+	})
+	c.SetOnNodeSelected(func(id string) {
 		nodeStatus = func() {
-			if n := c.Graph.Nodes[id]; n != nil {
+			if n := c.Graph().Nodes[id]; n != nil {
 				status.SetText(fmt.Sprintf("%s: %d in, %d out", n.Label, len(n.Inputs), len(n.Outputs)))
 			}
 		}
 		nodeStatus()
-		setSelection(func(p *dagwidget.PropertiesPanel) { p.SetNode(c.Graph.Nodes[id]) })
-	}
-	c.OnGroupSelected = func(id string) {
+		setSelection(func(p *dagwidget.PropertiesPanel) { p.SetNode(c.Graph().Nodes[id]) })
+	})
+	c.SetOnGroupSelected(func(id string) {
 		nodeStatus = nil
-		setSelection(func(p *dagwidget.PropertiesPanel) { p.SetGroup(c.Graph.Groups[id]) })
-	}
-	c.OnAnnotationSelected = func(id string) {
+		setSelection(func(p *dagwidget.PropertiesPanel) { p.SetGroup(c.Graph().Groups[id]) })
+	})
+	c.SetOnAnnotationSelected(func(id string) {
 		nodeStatus = nil
-		setSelection(func(p *dagwidget.PropertiesPanel) { p.SetAnnotation(c.Graph.Annotations[id]) })
-	}
-	c.OnEdgeSelected = func(string) {
+		setSelection(func(p *dagwidget.PropertiesPanel) { p.SetAnnotation(c.Graph().Annotations[id]) })
+	})
+	c.SetOnEdgeSelected(func(string) {
 		nodeStatus = nil
 		setSelection(func(p *dagwidget.PropertiesPanel) { p.SetNode(nil) })
-	}
-	c.OnSelectionCleared = func() {
+	})
+	c.SetOnSelectionCleared(func() {
 		selected, nodeStatus = nil, nil
 		showInPanel(func(p *dagwidget.PropertiesPanel) { p.SetNode(nil) })
 		deleteBtn.Disable()
 		status.SetText("Nothing selected.")
-	}
+	})
 
 	refreshPanel := func() {
 		if selected != nil {
 			selected()
 		}
 	}
-	undo := func() { c.Commands.Undo(); refreshPanel() }
-	redo := func() { c.Commands.Redo(); refreshPanel() }
+	undo := func() { c.Commands().Undo(); refreshPanel() }
+	redo := func() { c.Commands().Redo(); refreshPanel() }
 
-	c.OnNodeSecondaryTapped = func(id string, ev *event.PointEvent) {
+	c.SetOnNodeSecondaryTapped(func(id string, ev *event.PointEvent) {
 		rename := bellui.NewMenuItem("Rename…", func() { dagRenameDialog(w, c, id, refreshPanel) })
-		rename.Disabled = !c.Capabilities.EditProperties
+		rename.Disabled = !c.Capabilities().EditProperties
 		del := bellui.NewMenuItemWithIcon("Delete", theme.DeleteIcon(), c.DeleteSelected) // the tap selected the node
-		del.Disabled = !c.Capabilities.RemoveNodes
+		del.Disabled = !c.Capabilities().RemoveNodes
 		widget.ShowPopUpMenuAtPosition(bellui.NewMenu("", rename, del), w.Canvas(), ev.AbsolutePosition)
-	}
+	})
 
 	editable := widget.NewCheck("Editable", func(on bool) {
 		if on {
-			c.Capabilities = dagwidget.AllCapabilities()
+			c.SetCapabilities(dagwidget.AllCapabilities())
 			if selected != nil {
 				deleteBtn.Enable()
 			}
 		} else {
-			c.Capabilities = dagwidget.Capabilities{}
+			c.SetCapabilities(dagwidget.Capabilities{})
 			deleteBtn.Disable()
 		}
-		c.Refresh()
 	})
 	editable.SetChecked(true)
 
@@ -160,7 +158,7 @@ func DAGEditorPage(w bellui.Window) core.CanvasObject {
 	// of four, and the tabs go below the canvas, which keeps most of the
 	// height.
 	split := container.NewVSplit(c, tabs)
-	split.Offset = 0.6
+	split.SetOffset(0.6)
 	return container.NewBorder(container.NewGridWithColumns(4, tools...), status, nil, nil, split)
 }
 
@@ -169,7 +167,7 @@ func DAGEditorPage(w bellui.Window) core.CanvasObject {
 // the keyboard covers the dialog's buttons, so its Done key is the confirm in
 // reach.
 func dagRenameDialog(w bellui.Window, c *dagwidget.DAGCanvas, id string, done func()) {
-	n := c.Graph.Nodes[id]
+	n := c.Graph().Nodes[id]
 	if n == nil {
 		return
 	}
@@ -178,13 +176,13 @@ func dagRenameDialog(w bellui.Window, c *dagwidget.DAGCanvas, id string, done fu
 	d := dialog.NewForm("Rename node", "Rename", "Cancel",
 		[]*widget.FormItem{widget.NewFormItem("Name", entry)},
 		func(ok bool) {
-			if !ok || entry.Text == "" || entry.Text == n.Label {
+			if !ok || entry.Text() == "" || entry.Text() == n.Label {
 				return
 			}
-			c.Commands.Do(&dagwidget.RenameNodeCommand{Canvas: c, NodeID: id, Old: n.Label, New: entry.Text})
+			c.Commands().Do(&dagwidget.RenameNodeCommand{Canvas: c, NodeID: id, Old: n.Label, New: entry.Text()})
 			done()
 		}, w)
-	entry.OnSubmitted = func(string) { d.Submit() }
+	entry.SetOnSubmitted(func(string) { d.Submit() })
 	d.Show()
 	w.Canvas().Focus(entry)
 }

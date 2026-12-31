@@ -3,8 +3,8 @@
 package main
 
 import (
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/dev/inspector"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/dev/inspector"
 )
 
 // developerMenu is the desktop's Developer menu. Its Widget Inspector item

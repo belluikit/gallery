@@ -10,20 +10,20 @@ import (
 	"math"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/charts/axis"
-	"github.com/belluikit/bellui/x/charts/builder"
-	"github.com/belluikit/bellui/x/charts/chart"
-	"github.com/belluikit/bellui/x/charts/component"
-	"github.com/belluikit/bellui/x/charts/dataset"
-	"github.com/belluikit/bellui/x/charts/interact"
-	"github.com/belluikit/bellui/x/charts/series"
+	"github.com/belluikit/bellui/x/charts/v2/axis"
+	"github.com/belluikit/bellui/x/charts/v2/builder"
+	"github.com/belluikit/bellui/x/charts/v2/chart"
+	"github.com/belluikit/bellui/x/charts/v2/component"
+	"github.com/belluikit/bellui/x/charts/v2/dataset"
+	"github.com/belluikit/bellui/x/charts/v2/interact"
+	"github.com/belluikit/bellui/x/charts/v2/series"
 )
 
 // FychartsPage demonstrates fycharts: 21+ chart types with interactions,
@@ -72,9 +72,9 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		},
 		Animation: true,
 	})
-	lineChart.OnClick = func(hit interact.HitResult) {
+	lineChart.SetOnClick(func(hit interact.HitResult) {
 		fmt.Printf("Clicked %s point %d: %.1f\n", hit.SeriesName, hit.DataIndex, hit.Value.Y)
-	}
+	})
 
 	// ── 1b. Smooth stacked areas ──
 	// Features: LineSeries.Smooth, area fill down to the series below
@@ -184,7 +184,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 			},
 		},
 	})
-	scatterChart.Events.On(interact.EventBrushSelect, func(evt interface{}) {
+	scatterChart.Events().On(interact.EventBrushSelect, func(evt interface{}) {
 		e := evt.(interact.BrushSelectEvent)
 		fmt.Printf("EventBus: brush selected %d points\n", len(e.Selected))
 	})
@@ -653,16 +653,16 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 					for i := 0; i < 3; i++ {
 						r := float32(30 + i*25)
 						c := canvas.NewCircle(color.Transparent)
-						c.StrokeColor = colors[i]
-						c.StrokeWidth = 3
-						c.Position1 = geo.NewPos(cx-r, cy-r)
-						c.Position2 = geo.NewPos(cx+r, cy+r)
+						c.SetStrokeColor(colors[i])
+						c.SetStrokeWidth(3)
+						c.SetPosition1(geo.NewPos(cx-r, cy-r))
+						c.SetPosition2(geo.NewPos(cx+r, cy+r))
 						objs = append(objs, c)
 					}
 					label := canvas.NewText("Custom!", colors[0])
-					label.TextSize = 14
-					label.TextStyle = bellui.TextStyle{Bold: true}
-					label.Alignment = bellui.TextAlignCenter
+					label.SetTextSize(14)
+					label.SetTextStyle(bellui.TextStyle{Bold: true})
+					label.SetAlignment(bellui.TextAlignCenter)
 					label.Move(geo.NewPos(cx-30, cy-8))
 					label.Resize(geo.NewSize(60, 16))
 					objs = append(objs, label)
@@ -754,7 +754,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	})
 
 	// Update tile URL when API key changes
-	apiKeyEntry.OnChanged = func(key string) {
+	apiKeyEntry.SetOnChanged(func(key string) {
 		tileURL := buildTileURL(key)
 		opt := worldMap.Option()
 		for _, s := range opt.Series {
@@ -771,7 +771,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 			}
 		}
 		choroplethMap.SetOption(opt2)
-	}
+	})
 
 	// ── Trading Features Demo ──
 	// Showcases: dashed lines, multi-pane sync, incremental append, follow-latest, keyboard
@@ -814,7 +814,7 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	// moves the slider back when it is zoomed some other way, by the wheel or
 	// a pinch. SetZoomWindow fires no zoom event, so the two can't echo.
 	dashedZoom := component.NewDataZoomSlider(dashedChart.SetZoomWindow)
-	dashedChart.Events.On(interact.EventZoomChange, func(evt interface{}) {
+	dashedChart.Events().On(interact.EventZoomChange, func(evt interface{}) {
 		e := evt.(interact.ZoomChangeEvent)
 		dashedZoom.SetWindow(interact.DataWindow{Start: e.Start, End: e.End})
 	})
@@ -903,13 +903,19 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		},
 	})
 	streamChart.SetFollowLatest(true)
-	// Simulate live data feed — append a new tick every 500ms
+	// Simulate live data feed — append a new tick every 500ms, until the page is left
+	left := make(chan struct{})
+	OnLeave(func() { close(left) })
 	go func() {
 		tick := 10
 		bidPrice := 109.0
 		askPrice := 110.0
 		for {
-			time.Sleep(500 * time.Millisecond)
+			select {
+			case <-left:
+				return
+			case <-time.After(500 * time.Millisecond):
+			}
 			tick++
 			bidPrice += (float64(tick%3) - 1) * 0.5
 			askPrice = bidPrice + 1
@@ -956,30 +962,26 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 		return fmt.Sprintf("Tool: %s — %s", tool, toolHints[tool])
 	}
 	drawStatusLabel := canvas.NewText(toolStatus(interact.DrawingToolNone), color.NRGBA{R: 180, G: 180, B: 180, A: 220})
-	drawStatusLabel.TextSize = 12
-	drawChart.Events.On(interact.EventDrawingCreated, func(evt interface{}) {
+	drawStatusLabel.SetTextSize(12)
+	drawChart.Events().On(interact.EventDrawingCreated, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
-		drawStatusLabel.Text = fmt.Sprintf("Created: %s", e.DrawingID)
+		drawStatusLabel.SetText(fmt.Sprintf("Created: %s", e.DrawingID))
 		if drawChart.DrawingTool() == interact.DrawingToolNone {
-			drawStatusLabel.Text += " — back to Select"
+			drawStatusLabel.SetText(drawStatusLabel.Text() + " — back to Select")
 		}
-		drawStatusLabel.Refresh()
 	})
-	drawChart.Events.On(interact.EventDrawingDeleted, func(evt interface{}) {
+	drawChart.Events().On(interact.EventDrawingDeleted, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
-		drawStatusLabel.Text = fmt.Sprintf("Deleted: %s", e.DrawingID)
-		drawStatusLabel.Refresh()
+		drawStatusLabel.SetText(fmt.Sprintf("Deleted: %s", e.DrawingID))
 	})
-	drawChart.Events.On(interact.EventDrawingSelected, func(evt interface{}) {
+	drawChart.Events().On(interact.EventDrawingSelected, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
-		drawStatusLabel.Text = fmt.Sprintf("Selected: %s — drag to move", e.DrawingID)
-		drawStatusLabel.Refresh()
+		drawStatusLabel.SetText(fmt.Sprintf("Selected: %s — drag to move", e.DrawingID))
 	})
 	// Once, when the user lets go of a drawing they dragged somewhere else.
-	drawChart.Events.On(interact.EventDrawingMoved, func(evt interface{}) {
+	drawChart.Events().On(interact.EventDrawingMoved, func(evt interface{}) {
 		e := evt.(interact.DrawingEvent)
-		drawStatusLabel.Text = fmt.Sprintf("Moved: %s", e.DrawingID)
-		drawStatusLabel.Refresh()
+		drawStatusLabel.SetText(fmt.Sprintf("Moved: %s", e.DrawingID))
 	})
 	// After one drawing the chart goes back to Select, so the next tap
 	// selects it; KeepDrawingTool leaves the tool on for drawing several.
@@ -993,9 +995,8 @@ func FychartsPage(_ bellui.Window) core.CanvasObject {
 	// onto more rows on a narrow screen (gallery#25). The status line follows
 	// the active tool through the chart's event, so it tracks the toolbar's
 	// changes, Clear All's included.
-	drawChart.Events.On(interact.EventDrawingToolChanged, func(evt interface{}) {
-		drawStatusLabel.Text = toolStatus(evt.(interact.DrawingToolEvent).Tool)
-		drawStatusLabel.Refresh()
+	drawChart.Events().On(interact.EventDrawingToolChanged, func(evt interface{}) {
+		drawStatusLabel.SetText(toolStatus(evt.(interact.DrawingToolEvent).Tool))
 	})
 	toolButtons := chart.NewDrawingToolbar(drawChart)
 

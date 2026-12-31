@@ -3,13 +3,13 @@ package pages
 import (
 	"fmt"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/storage"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/storage"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // StructurePage shows the widgets that arrange other content: Accordion, the
@@ -30,14 +30,14 @@ func StructurePage(_ bellui.Window) core.CanvasObject {
 	)
 	accordion.Open(0)
 	multi := widget.NewCheck("Let several sections be open", func(on bool) {
-		accordion.MultiOpen = on
+		accordion.SetMultiOpen(on)
 		if !on {
 			accordion.CloseAll()
 			accordion.Open(0)
 		}
 	})
 	accordionCard := widget.NewCard("Accordion", "Sections that expand", container.NewVBox(multi, accordion))
-	accordionCard.Style = widget.CardStyleOutlined
+	accordionCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Table ---
 	planets := [][]string{
@@ -54,21 +54,21 @@ func StructurePage(_ bellui.Window) core.CanvasObject {
 		func() core.CanvasObject { return widget.NewLabel("Distance (AU)") },
 		func(id widget.TableCellID, o core.CanvasObject) { o.(*widget.Label).SetText(planets[id.Row][id.Col]) },
 	)
-	table.ShowHeaderColumn = false
-	table.StickyColumnCount = 1
-	table.UpdateHeader = func(id widget.TableCellID, o core.CanvasObject) {
+	table.SetShowHeaderColumn(false)
+	table.SetStickyColumnCount(1)
+	table.SetUpdateHeader(func(id widget.TableCellID, o core.CanvasObject) {
 		if id.Row < 0 && id.Col >= 0 {
 			o.(*widget.Label).SetText(headers[id.Col])
 		}
-	}
-	table.OnSelected = func(id widget.TableCellID) {
+	})
+	table.SetOnSelected(func(id widget.TableCellID) {
 		statusSel.SetText(fmt.Sprintf("%s: %s", planets[id.Row][0], headers[id.Col]))
-	}
+	})
 	tableCard := widget.NewCard("Table", "Rows and columns that scroll", container.NewVBox(
 		note("A header row, and the Planet column stays put while the rest scrolls sideways. Select a cell: the status bar at the bottom names it."),
 		container.NewGridWrap(geo.NewSize(300, 260), table),
 	))
-	tableCard.Style = widget.CardStyleOutlined
+	tableCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Tree ---
 	tree := widget.NewTreeWithStrings(map[string][]string{
@@ -79,11 +79,11 @@ func StructurePage(_ bellui.Window) core.CanvasObject {
 		"Music":     {"Song.mp3"},
 	})
 	tree.OpenBranch("Documents")
-	tree.OnSelected = func(id widget.TreeNodeID) { statusSel.SetText("Tree: " + id) }
+	tree.SetOnSelected(func(id widget.TreeNodeID) { statusSel.SetText("Tree: " + id) })
 	treeCard := widget.NewCard("Tree", "Branches that open and close", container.NewVBox(
 		container.NewGridWrap(geo.NewSize(300, 240), tree),
 	))
-	treeCard.Style = widget.CardStyleOutlined
+	treeCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Grid wrap ---
 	icons := []bellui.Resource{
@@ -99,16 +99,17 @@ func StructurePage(_ bellui.Window) core.CanvasObject {
 		},
 		func(id widget.GridWrapItemID, o core.CanvasObject) {
 			box := o.(*bellui.Container)
-			box.Objects[0].(*widget.Icon).SetResource(icons[id])
-			box.Objects[1].(*widget.Label).SetText(fmt.Sprintf("%d", id+1))
+			parts := box.Objects()
+			parts[0].(*widget.Icon).SetResource(icons[id])
+			parts[1].(*widget.Label).SetText(fmt.Sprintf("%d", id+1))
 		},
 	)
-	grid.OnSelected = func(id widget.GridWrapItemID) { statusSel.SetText(fmt.Sprintf("Grid: tile %d", id+1)) }
+	grid.SetOnSelected(func(id widget.GridWrapItemID) { statusSel.SetText(fmt.Sprintf("Grid: tile %d", id+1)) })
 	gridCard := widget.NewCard("Grid Wrap", "Tiles that wrap and scroll", container.NewVBox(
 		note("A list laid out in rows: as many tiles fit across as the width allows, and only the visible ones are built."),
 		container.NewGridWrap(geo.NewSize(300, 200), grid),
 	))
-	gridCard.Style = widget.CardStyleOutlined
+	gridCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Scroll indicator ---
 	var rows []core.CanvasObject
@@ -117,12 +118,12 @@ func StructurePage(_ bellui.Window) core.CanvasObject {
 	}
 	scroll := container.NewVScroll(container.NewVBox(rows...))
 	indicator := widget.NewScrollIndicator(scroll)
-	indicator.Placement = widget.ScrollIndicatorTopRight
+	indicator.SetPlacement(widget.ScrollIndicatorTopRight)
 	indicatorCard := widget.NewCard("Scroll Indicator", "Where you are in a long scroll", container.NewVBox(
 		note("A small map laid over the scroll area; its box follows the visible part as you scroll."),
 		container.NewGridWrap(geo.NewSize(300, 220), container.NewStack(scroll, indicator)),
 	))
-	indicatorCard.Style = widget.CardStyleOutlined
+	indicatorCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- File icons ---
 	var files []core.CanvasObject
@@ -136,13 +137,13 @@ func StructurePage(_ bellui.Window) core.CanvasObject {
 	fileCard := widget.NewCard("File Icon", "An icon for a file's type", container.NewVBox(
 		container.NewGridWrap(geo.NewSize(96, 84), files...),
 	))
-	fileCard.Style = widget.CardStyleOutlined
+	fileCard.SetStyle(widget.CardStyleOutlined)
 
 	statusCard := widget.NewCard("Status Bar", "A strip of short messages", container.NewVBox(
 		note("Labels, separators and a spacer; the selection label follows the table, tree and grid above."),
 		status,
 	))
-	statusCard.Style = widget.CardStyleOutlined
+	statusCard.SetStyle(widget.CardStyleOutlined)
 
 	return container.NewVBox(accordionCard, tableCard, treeCard, gridCard, indicatorCard, fileCard, statusCard)
 }

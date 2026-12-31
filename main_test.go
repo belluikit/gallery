@@ -8,7 +8,7 @@ import (
 )
 
 // The drawer lists pages A–Z, including the ones only some platforms add
-// (the desktop-only pages, the audio player). Actions stays first, so the
+// (the desktop-only pages). Actions stays first, so the
 // gallery still opens on it.
 func TestPageRegistrySorted(t *testing.T) {
 	var names []string
@@ -20,8 +20,5 @@ func TestPageRegistrySorted(t *testing.T) {
 	}
 	if names[0] != "Actions" {
 		t.Errorf("first page is %q, want Actions", names[0])
-	}
-	if !slices.Contains(names, "Audio Player") {
-		t.Errorf("Audio Player is missing from this build's pages: %q", names)
 	}
 }

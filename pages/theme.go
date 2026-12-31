@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"image/color"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // ThemePage demonstrates widget.ThemeSelector — a callback-driven appearance
@@ -29,15 +29,15 @@ func ThemePage(_ bellui.Window) core.CanvasObject {
 	if stored, ok := widget.LoadThemeSelection(a.Preferences()); ok {
 		// Show the stored choice; assigning the field (rather than calling
 		// SetSelection) avoids re-firing Apply on every page open.
-		sel.Selection = stored
+		sel.SetSelection(stored)
 	}
-	showSelection(sel.Selection)
+	showSelection(sel.Selection())
 
-	sel.OnChanged = func(s widget.ThemeSelection) {
+	sel.SetOnChanged(func(s widget.ThemeSelection) {
 		s.Apply()
 		widget.SaveThemeSelection(s, a.Preferences())
 		showSelection(s)
-	}
+	})
 
 	selectorCard := widget.NewCard("Theme Selector", "Variant and primary color",
 		container.NewVBox(
@@ -51,7 +51,7 @@ func ThemePage(_ bellui.Window) core.CanvasObject {
 
 	overrideCard := widget.NewCard("Theme Override", "One part of the window, another theme",
 		themeOverrideDemo(a.Settings().ThemeVariant()))
-	overrideCard.Style = widget.CardStyleOutlined
+	overrideCard.SetStyle(widget.CardStyleOutlined)
 
 	return container.NewVBox(selectorCard, persistCard, overrideCard)
 }
@@ -81,19 +81,21 @@ func themeOverrideDemo(appVariant bellui.ThemeVariant) core.CanvasObject {
 		slider := widget.NewSlider(0, 10)
 		slider.SetValue(6)
 		return container.NewVBox(
-			&widget.Button{Text: "Save", Style: widget.ButtonStyleFilled, OnTapped: func() {}},
+			bellui.With(widget.NewButton("Save", func() {}), func(b *widget.Button) {
+				b.SetStyle(widget.ButtonStyleFilled)
+			}),
 			check, slider,
 		)
 	}
 	bg := canvas.NewRectangle(nil)
-	bg.CornerRadius = 12
+	bg.SetCornerRadius(12)
 	panel := container.NewThemeOverride(
 		container.NewStack(bg, container.NewPadded(controls())),
 		otherVariant{Theme: theme.Current(), variant: other},
 	)
 	// The panel's background is the overridden theme's surface, so the
 	// other variant shows as a block, not only in the controls.
-	bg.FillColor = otherVariant{Theme: theme.Current(), variant: other}.Color(theme.ColorNameBackground, other)
+	bg.SetFillColor(otherVariant{Theme: theme.Current(), variant: other}.Color(theme.ColorNameBackground, other))
 	return container.NewVBox(
 		note("The same controls, then inside a ThemeOverride whose theme takes the "+name+" variant. The override reaches every widget under it."),
 		container.NewGridWithColumns(2, container.NewPadded(controls()), panel),

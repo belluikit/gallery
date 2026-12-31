@@ -5,12 +5,12 @@ package pages_test
 import (
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -35,7 +35,7 @@ func TestContainersPage(t *testing.T) {
 		case *container.Navigation:
 			nav = v
 		case *widget.Button:
-			if v.Text == "Kyoto" {
+			if v.Text() == "Kyoto" {
 				kyoto = v
 			}
 		case *container.Opacity:
@@ -53,7 +53,7 @@ func TestContainersPage(t *testing.T) {
 	shows := func(text string) bool {
 		found := false
 		walk(nav, func(o core.CanvasObject) {
-			if l, ok := o.(*widget.Label); ok && l.Text == text && l.Visible() {
+			if l, ok := o.(*widget.Label); ok && l.Text() == text && l.Visible() {
 				found = true
 			}
 		})
@@ -69,8 +69,8 @@ func TestContainersPage(t *testing.T) {
 	}
 
 	slider.SetValue(0.25)
-	if faded.Opacity != 0.25 {
-		t.Errorf("opacity %v after the slider moved to 0.25", faded.Opacity)
+	if faded.Opacity() != 0.25 {
+		t.Errorf("opacity %v after the slider moved to 0.25", faded.Opacity())
 	}
 
 	if scope.ScopedDirection() != bellui.DirectionRTL {

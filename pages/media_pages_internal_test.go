@@ -9,14 +9,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/mmedia"
+	"github.com/belluikit/bellui/x/mmedia/v2"
 )
 
 // walkTree calls f for every object under o, through containers and widget
@@ -25,7 +25,7 @@ func walkTree(o core.CanvasObject, f func(core.CanvasObject)) {
 	f(o)
 	switch v := o.(type) {
 	case *bellui.Container:
-		for _, c := range v.Objects {
+		for _, c := range v.Objects() {
 			walkTree(c, f)
 		}
 	case core.Widget:
@@ -68,7 +68,7 @@ func TestMediaPlayerSubtitles(t *testing.T) {
 		case *mmedia.SubtitleOverlay:
 			overlay = v
 		case *widget.Check:
-			if v.Text == "Subtitles" {
+			if v.Text() == "Subtitles" {
 				box = v
 			}
 		}
@@ -85,7 +85,7 @@ func TestMediaPlayerSubtitles(t *testing.T) {
 			overlay.SetPosition(pos)
 			walkTree(overlay, func(o core.CanvasObject) {
 				if c, ok := o.(*canvas.Text); ok {
-					text = c.Text
+					text = c.Text()
 				}
 			})
 		})
@@ -131,12 +131,12 @@ func TestVideoPlayerPage(t *testing.T) {
 		case *mmedia.VideoPlayer:
 			vp = v
 		case *widget.Button:
-			buttons[v.Text] = v
+			buttons[v.Text()] = v
 		case *widget.Label:
-			if strings.Contains(v.Text, " / ") {
+			if strings.Contains(v.Text(), " / ") {
 				clock = v
-			} else if strings.HasPrefix(v.Text, "Cannot play") && strings.Contains(v.Text, "audio device") {
-				t.Skipf("no audio device: %s", v.Text)
+			} else if strings.HasPrefix(v.Text(), "Cannot play") && strings.Contains(v.Text(), "audio device") {
+				t.Skipf("no audio device: %s", v.Text())
 			}
 		}
 	})
@@ -146,7 +146,7 @@ func TestVideoPlayerPage(t *testing.T) {
 
 	eventually(t, "the sample doesn't start playing", vp.IsPlaying)
 	eventually(t, "the clock never shows the sample's 6 s length", func() bool {
-		return strings.HasSuffix(clock.Text, "/ 0:06")
+		return strings.HasSuffix(clock.Text(), "/ 0:06")
 	})
 	test.Tap(buttons["Pause"])
 	eventually(t, "Pause leaves it playing", func() bool { return !vp.IsPlaying() })
@@ -200,7 +200,10 @@ func TestCameraPage(t *testing.T) {
 		if fail {
 			return nil, errors.New("device busy")
 		}
-		c := &fakeCamera{Label: widget.NewLabel("live " + device)}
+		c := &fakeCamera{}
+		// The page opens a camera on a goroutine, and a label is made on the
+		// main one. mmedia's constructors do this by themselves.
+		bellui.DoAndWait(func() { c.Label = widget.NewLabel("live " + device) })
 		cams = append(cams, c)
 		return c, nil
 	}
@@ -238,16 +241,16 @@ func TestCameraPage(t *testing.T) {
 		walkTree(page, func(o core.CanvasObject) {
 			switch v := o.(type) {
 			case *widget.Label:
-				found = found || v.Text == text
+				found = found || v.Text() == text
 			case *fakeCamera:
-				found = found || v.Text == text
+				found = found || v.Text() == text
 			}
 		})
 		return found
 	}
 	choose := func(name, desc string) {
 		bellui.DoAndWait(func() {
-			picker.OnChosen(mmedia.CaptureDevice{Name: name, Description: desc, HasVideo: true})
+			picker.OnChosen()(mmedia.CaptureDevice{Name: name, Description: desc, HasVideo: true})
 		})
 		gate <- struct{}{}
 	}
@@ -284,7 +287,7 @@ func TestCameraPage(t *testing.T) {
 	w.SetContent(page)
 	picker = findPicker()
 	bellui.DoAndWait(func() {
-		picker.OnChosen(mmedia.CaptureDevice{Name: "late", Description: "Slow camera", HasVideo: true})
+		picker.OnChosen()(mmedia.CaptureDevice{Name: "late", Description: "Slow camera", HasVideo: true})
 	})
 	LeavePage()
 	gate <- struct{}{}

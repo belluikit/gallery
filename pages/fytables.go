@@ -11,15 +11,15 @@ import (
 	"sort"
 	"time"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/dialog"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/dialog"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/tables"
-	"github.com/belluikit/bellui/x/tables/pipeline"
-	"github.com/belluikit/bellui/x/tables/sparkline"
+	"github.com/belluikit/bellui/x/tables/v2"
+	"github.com/belluikit/bellui/x/tables/v2/pipeline"
+	"github.com/belluikit/bellui/x/tables/v2/sparkline"
 )
 
 // FytablesPage demonstrates the fytables DataGrid — an AG Grid equivalent for Bellui.
@@ -67,16 +67,18 @@ func makeSortFilterTab(w bellui.Window) core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.SelectionMode = tables.SelectionMultiRow
-	grid.Options.RowAlternation = true
-	grid.Options.ShowStatusBar = true
+	grid.SetSelectionMode(tables.SelectionMultiRow)
+	options := grid.Options()
+	options.RowAlternation = true
+	options.ShowStatusBar = true
+	grid.SetOptions(options)
 
 	// Quick filter input
 	filterEntry := widget.NewEntry()
-	filterEntry.PlaceHolder = "Quick filter (searches all columns)..."
-	filterEntry.OnChanged = func(text string) {
+	filterEntry.SetPlaceHolder("Quick filter (searches all columns)...")
+	filterEntry.SetOnChanged(func(text string) {
 		grid.API().SetQuickFilter(text)
-	}
+	})
 
 	// Export button
 	exportBtn := widget.NewButton("Export CSV", func() {
@@ -153,7 +155,9 @@ func makeSparklineTab() core.CanvasObject {
 			return m
 		},
 	)
-	grid.Options.RowAlternation = true
+	options := grid.Options()
+	options.RowAlternation = true
+	grid.SetOptions(options)
 
 	label := widget.NewLabel("Hover over sparklines to see tooltips. All four chart types: Line, Area, Column, Bar.")
 	return container.NewBorder(label, nil, nil, nil, grid)
@@ -197,22 +201,24 @@ func makeColumnsTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.Options.RowAlternation = true
+	options := grid.Options()
+	options.RowAlternation = true
+	grid.SetOptions(options)
 
 	// Controls — all toggles
 	collapseBtn := widget.NewButton("Collapse Group", nil)
-	collapseBtn.OnTapped = func() {
+	collapseBtn.SetOnTapped(func() {
 		grid.ToggleColumnGroup("company_group")
 		if grid.IsGroupCollapsed("company_group") {
 			collapseBtn.SetText("Expand Group")
 		} else {
 			collapseBtn.SetText("Collapse Group")
 		}
-	}
+	})
 
 	sectorBtn := widget.NewButton("Hide Sector", nil)
 	sectorVisible := true
-	sectorBtn.OnTapped = func() {
+	sectorBtn.SetOnTapped(func() {
 		sectorVisible = !sectorVisible
 		grid.SetColumnVisible("sector", sectorVisible)
 		if sectorVisible {
@@ -220,11 +226,11 @@ func makeColumnsTab() core.CanvasObject {
 		} else {
 			sectorBtn.SetText("Show Sector")
 		}
-	}
+	})
 
 	symbolPinned := true
 	pinBtn := widget.NewButton("Unpin Symbol", nil)
-	pinBtn.OnTapped = func() {
+	pinBtn.SetOnTapped(func() {
 		symbolPinned = !symbolPinned
 		if symbolPinned {
 			grid.API().SetColumnPinned("symbol", tables.PinLeft)
@@ -233,7 +239,7 @@ func makeColumnsTab() core.CanvasObject {
 			grid.API().SetColumnPinned("symbol", tables.PinNone)
 			pinBtn.SetText("Pin Symbol")
 		}
-	}
+	})
 
 	fitBtn := widget.NewButton("Size to Fit", func() {
 		grid.API().SizeColumnsToFit()
@@ -281,8 +287,10 @@ func makeGroupingTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.Options.RowAlternation = true
-	grid.Options.ShowStatusBar = true
+	options := grid.Options()
+	options.RowAlternation = true
+	options.ShowStatusBar = true
+	grid.SetOptions(options)
 
 	groupBtn := widget.NewButton("Group by Sector", func() {
 		grid.API().SetRowGroupColumn("sector")
@@ -348,7 +356,9 @@ func makePivotTab() core.CanvasObject {
 		func() int { return len(salesData) },
 		func(row int) any { return salesData[row] },
 	)
-	grid.Options.RowAlternation = true
+	options := grid.Options()
+	options.RowAlternation = true
+	grid.SetOptions(options)
 
 	pivotBtn := widget.NewButton("Pivot: Revenue by Region × Product", func() {
 		grid.API().SetPivot("region", "product", "revenue", pipeline.AggSum)
@@ -420,10 +430,10 @@ func makeSelectionTab() core.CanvasObject {
 	)
 
 	reported := widget.NewLabel("OnSelectionChanged has not fired.")
-	grid.OnSelectionChanged = func(rows []int) {
+	grid.SetOnSelectionChanged(func(rows []int) {
 		sort.Ints(rows)
 		reported.SetText(fmt.Sprintf("OnSelectionChanged: source rows %v", rows))
-	}
+	})
 
 	modes := map[string]tables.SelectionMode{
 		"Single row":     tables.SelectionSingleRow,
@@ -433,7 +443,7 @@ func makeSelectionTab() core.CanvasObject {
 	}
 	mode := widget.NewSelect([]string{"Single row", "Multiple rows", "Single cell", "Multiple cells"}, func(s string) {
 		grid.API().DeselectAll()
-		grid.SelectionMode = modes[s]
+		grid.SetSelectionMode(modes[s])
 		grid.Refresh()
 		reported.SetText("OnSelectionChanged has not fired.")
 	})
@@ -441,7 +451,7 @@ func makeSelectionTab() core.CanvasObject {
 
 	info := widget.NewLabel("Click selects. Ctrl/Cmd-click adds or removes a row or cell, Shift-click selects a range. " +
 		"Ctrl/Cmd+C copies the selection; paste it into a text editor.")
-	info.Wrapping = bellui.TextWrapWord
+	info.SetWrapping(bellui.TextWrapWord)
 	top := container.NewVBox(info, container.NewHBox(widget.NewLabel("Mode:"), mode), reported)
 	return container.NewBorder(top, nil, nil, nil, grid)
 }
@@ -478,13 +488,15 @@ func makeEditingTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.SelectionMode = tables.SelectionSingleCell
-	grid.Options.RowAlternation = true
-	grid.Options.CheckboxSelection = true
+	grid.SetSelectionMode(tables.SelectionSingleCell)
+	options := grid.Options()
+	options.RowAlternation = true
+	options.CheckboxSelection = true
+	grid.SetOptions(options)
 
-	grid.OnCellValueChanged = func(id tables.CellID, old, new any) {
+	grid.SetOnCellValueChanged(func(id tables.CellID, old, new any) {
 		fmt.Printf("Cell [%d,%d] changed: %v → %v\n", id.Row, id.Col, old, new)
-	}
+	})
 
 	undoBtn := widget.NewButton("Undo (Ctrl+Z)", func() { grid.Undo() })
 	redoBtn := widget.NewButton("Redo", func() { grid.Redo() })
@@ -538,9 +550,11 @@ func makeLargeDataTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.SelectionMode = tables.SelectionMultiRow
-	grid.Options.RowAlternation = true
-	grid.Options.ShowStatusBar = true
+	grid.SetSelectionMode(tables.SelectionMultiRow)
+	options := grid.Options()
+	options.RowAlternation = true
+	options.ShowStatusBar = true
+	grid.SetOptions(options)
 
 	info := widget.NewLabel(fmt.Sprintf(
 		"%d rows generated in %v. Virtual scrolling renders only visible cells. "+
@@ -598,16 +612,18 @@ func makeReorderTab() core.CanvasObject {
 		func() int { return len(data) },
 		func(row int) any { return data[row] },
 	)
-	grid.Options.RowDragEnabled = true
-	grid.Options.RowAlternation = true
+	options := grid.Options()
+	options.RowDragEnabled = true
+	options.RowAlternation = true
+	grid.SetOptions(options)
 
 	moved := widget.NewLabel("Moved: nothing yet.")
-	grid.OnRowMoved = func(from, to int) {
+	grid.SetOnRowMoved(func(from, to int) {
 		r := data[from]
 		data = append(data[:from], data[from+1:]...)
 		data = append(data[:to], append([]map[string]any{r}, data[to:]...)...)
 		moved.SetText(fmt.Sprintf("Moved: ID %d, from place %d to place %d.", r["id"], from+1, to+1))
-	}
+	})
 
 	grip := widget.NewCheck("Grip column", func(on bool) {
 		grid.API().SetColumnVisible("grip", on)
@@ -632,7 +648,7 @@ func makeReorderTab() core.CanvasObject {
 		"touch its grip and drag, or hold it and then drag up or down. Alt+Up and Alt+Down " +
 		"(Option on a Mac) move the focused row, and a screen reader offers Move up and Move down. " +
 		"While the rows are sorted or grouped they cannot be moved.")
-	info.Wrapping = bellui.TextWrapWord
+	info.SetWrapping(bellui.TextWrapWord)
 	top := container.NewVBox(info, container.NewHBox(grip, sorted, grouped), moved)
 	return container.NewBorder(top, nil, nil, nil, grid)
 }

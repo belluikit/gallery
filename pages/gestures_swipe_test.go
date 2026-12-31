@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -27,7 +27,7 @@ func TestSwipeCardDown(t *testing.T) {
 
 	var card *widget.SwipeArea
 	walk(page, func(o core.CanvasObject) {
-		if a, ok := o.(*widget.SwipeArea); ok && a.Follow {
+		if a, ok := o.(*widget.SwipeArea); ok && a.Follow() {
 			card = a
 		}
 	})
@@ -37,8 +37,8 @@ func TestSwipeCardDown(t *testing.T) {
 	label := func(prefix string) string {
 		got := ""
 		walk(page, func(o core.CanvasObject) {
-			if l, ok := o.(*widget.Label); ok && strings.HasPrefix(l.Text, prefix) {
-				got = l.Text
+			if l, ok := o.(*widget.Label); ok && strings.HasPrefix(l.Text(), prefix) {
+				got = l.Text()
 			}
 		})
 		return got

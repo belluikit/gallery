@@ -5,12 +5,12 @@ package pages
 import (
 	"sync"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/mmedia"
+	"github.com/belluikit/bellui/x/mmedia/v2"
 )
 
 // capturePreview is a live device preview the Camera page shows and closes.
@@ -36,7 +36,7 @@ var openCapture = func(device string) (capturePreview, error) {
 func CameraPage(_ bellui.Window) core.CanvasObject {
 	slot := container.NewStack(widget.NewLabel("No camera open"))
 	status := widget.NewLabel("")
-	status.Wrapping = bellui.TextWrapWord
+	status.SetWrapping(bellui.TextWrapWord)
 
 	var mu sync.Mutex
 	var current capturePreview

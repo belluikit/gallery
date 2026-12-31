@@ -5,10 +5,10 @@ package pages_test
 import (
 	"testing"
 
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -31,11 +31,11 @@ func TestPickersPage(t *testing.T) {
 		case *widget.WheelPicker:
 			wheels = append(wheels, v)
 		case *widget.Check:
-			if v.Text == "Disable everything on this page" {
+			if v.Text() == "Disable everything on this page" {
 				disable = v
 			}
 		case *widget.Label:
-			if len(v.Text) > 6 && v.Text[:6] == "Alarm:" {
+			if len(v.Text()) > 6 && v.Text()[:6] == "Alarm:" {
 				alarm = v
 			}
 		}
@@ -47,14 +47,14 @@ func TestPickersPage(t *testing.T) {
 	if len(wheels) != 4 || disable == nil || alarm == nil {
 		t.Fatalf("found %d wheels, disable box %v, alarm line %v", len(wheels), disable != nil, alarm != nil)
 	}
-	if alarm.Text != "Alarm: 7:30 AM" {
-		t.Errorf("first alarm %q, want 7:30 AM", alarm.Text)
+	if alarm.Text() != "Alarm: 7:30 AM" {
+		t.Errorf("first alarm %q, want 7:30 AM", alarm.Text())
 	}
 	wheels[0].SetSelected(10) // 11
 	wheels[1].SetSelected(5)  // 05
 	wheels[2].SetSelected(1)  // PM
-	if alarm.Text != "Alarm: 11:05 PM" {
-		t.Errorf("alarm %q after spinning, want 11:05 PM", alarm.Text)
+	if alarm.Text() != "Alarm: 11:05 PM" {
+		t.Errorf("alarm %q after spinning, want 11:05 PM", alarm.Text())
 	}
 
 	// 4 wheels, the date picker, 3 time pickers, the date-time picker's own

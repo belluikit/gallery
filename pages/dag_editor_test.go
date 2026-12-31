@@ -5,16 +5,16 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/canvas"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/canvas"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
-	"github.com/belluikit/bellui/x/dag/dagwidget"
+	"github.com/belluikit/bellui/x/dag/v2/dagwidget"
 )
 
 // dagPage is the DAG editor page in a test window, with handles on the parts
@@ -65,9 +65,9 @@ func shows(o core.CanvasObject, s string) bool {
 	walkObjects(o, func(x core.CanvasObject) {
 		switch v := x.(type) {
 		case *canvas.Text:
-			found = found || v.Text == s
+			found = found || v.Text() == s
 		case *widget.Label:
-			found = found || v.Text == s
+			found = found || v.Text() == s
 		case *widget.RichText:
 			found = found || v.String() == s
 		}
@@ -87,11 +87,11 @@ func walkObjects(o core.CanvasObject, visit func(core.CanvasObject)) {
 	case *dagwidget.DAGCanvas:
 		return
 	case *bellui.Container:
-		for _, child := range v.Objects {
+		for _, child := range v.Objects() {
 			walkObjects(child, visit)
 		}
 	case *container.AppTabs:
-		for _, item := range v.Items {
+		for _, item := range v.Items() {
 			walkObjects(item.Content, visit)
 		}
 	case core.Widget:
@@ -105,7 +105,7 @@ func (p *dagPage) button(t *testing.T, text string) *widget.Button {
 	t.Helper()
 	var found *widget.Button
 	walkObjects(p.w.Content(), func(o core.CanvasObject) {
-		if b, ok := o.(*widget.Button); ok && b.Text == text {
+		if b, ok := o.(*widget.Button); ok && b.Text() == text {
 			found = b
 		}
 	})
@@ -127,7 +127,7 @@ func (p *dagPage) field(t *testing.T, label string) core.CanvasObject {
 			return
 		}
 		row := -1
-		for i, item := range f.Items {
+		for i, item := range f.Items() {
 			if item.Text == label {
 				row = i
 			}
@@ -187,14 +187,14 @@ func (p *dagPage) panelHasFocus(t *testing.T) bool {
 func (p *dagPage) prop(t *testing.T, nodeID, key string) any {
 	t.Helper()
 	meta := map[string]any{}
-	if err := json.Unmarshal(p.canvas.Graph.Nodes[nodeID].Metadata, &meta); err != nil {
+	if err := json.Unmarshal(p.canvas.Graph().Nodes[nodeID].Metadata, &meta); err != nil {
 		t.Fatal(err)
 	}
 	return meta[key]
 }
 
 func (p *dagPage) label(nodeID string) string {
-	if n := p.canvas.Graph.Nodes[nodeID]; n != nil {
+	if n := p.canvas.Graph().Nodes[nodeID]; n != nil {
 		return n.Label
 	}
 	return ""
@@ -223,16 +223,16 @@ func TestDAGDeleteButton(t *testing.T) {
 		t.Fatal("Delete is enabled with nothing selected")
 	}
 
-	edges := len(p.canvas.Graph.Edges)
+	edges := len(p.canvas.Graph().Edges)
 	p.canvas.SelectNode("join")
 	if del.Disabled() {
 		t.Fatal("Delete is disabled with a node selected")
 	}
 	test.Tap(del)
-	if p.canvas.Graph.Nodes["join"] != nil {
+	if p.canvas.Graph().Nodes["join"] != nil {
 		t.Fatal("Delete left the selected node")
 	}
-	if got := len(p.canvas.Graph.Edges); got != edges-5 {
+	if got := len(p.canvas.Graph().Edges); got != edges-5 {
 		t.Fatalf("after deleting join: %d edges, want %d", got, edges-5)
 	}
 	if !del.Disabled() {
@@ -240,8 +240,8 @@ func TestDAGDeleteButton(t *testing.T) {
 	}
 
 	test.Tap(p.button(t, "Undo"))
-	if p.canvas.Graph.Nodes["join"] == nil || len(p.canvas.Graph.Edges) != edges {
-		t.Fatalf("Undo: join back %v, %d edges, want %d", p.canvas.Graph.Nodes["join"] != nil, len(p.canvas.Graph.Edges), edges)
+	if p.canvas.Graph().Nodes["join"] == nil || len(p.canvas.Graph().Edges) != edges {
+		t.Fatalf("Undo: join back %v, %d edges, want %d", p.canvas.Graph().Nodes["join"] != nil, len(p.canvas.Graph().Edges), edges)
 	}
 }
 
@@ -249,7 +249,7 @@ func TestDAGDeleteButtonReadOnly(t *testing.T) {
 	p := newDAGPage(t)
 	var editable *widget.Check
 	walkObjects(p.w.Content(), func(o core.CanvasObject) {
-		if c, ok := o.(*widget.Check); ok && c.Text == "Editable" {
+		if c, ok := o.(*widget.Check); ok && c.Text() == "Editable" {
 			editable = c
 		}
 	})
@@ -275,10 +275,10 @@ func TestDAGDeleteButtonReadOnly(t *testing.T) {
 // (belluikit/bellui#638).
 func TestDAGDeleteKeyReadOnly(t *testing.T) {
 	p := newDAGPage(t)
-	p.canvas.Capabilities = dagwidget.Capabilities{}
+	p.canvas.SetCapabilities(dagwidget.Capabilities{})
 	p.canvas.SelectNode("train")
 	p.canvas.TypedKey(&event.KeyEvent{Name: event.KeyDelete})
-	if p.canvas.Graph.Nodes["train"] == nil {
+	if p.canvas.Graph().Nodes["train"] == nil {
 		t.Fatal("a read-only canvas deleted a node")
 	}
 	if !shows(p.panel(t), "Train model") {
@@ -291,7 +291,7 @@ func TestDAGDeleteKeyReadOnly(t *testing.T) {
 func (p *dagPage) openNodeMenu(t *testing.T, id string) *widget.PopUpMenu {
 	t.Helper()
 	p.canvas.SelectNode(id)
-	p.canvas.OnNodeSecondaryTapped(id, &event.PointEvent{AbsolutePosition: geo.NewPos(300, 300)})
+	p.canvas.OnNodeSecondaryTapped()(id, &event.PointEvent{AbsolutePosition: geo.NewPos(300, 300)})
 	var menu *widget.PopUpMenu
 	walkObjects(p.w.Canvas().Overlays().Top(), func(o core.CanvasObject) {
 		if m, ok := o.(*widget.PopUpMenu); ok {
@@ -307,7 +307,7 @@ func (p *dagPage) openNodeMenu(t *testing.T, id string) *widget.PopUpMenu {
 // tapMenuItem taps the menu row showing label, as a finger would.
 func tapMenuItem(t *testing.T, m *widget.PopUpMenu, label string) {
 	t.Helper()
-	for _, it := range m.Items {
+	for _, it := range m.Items() {
 		if tp, ok := it.(event.Tappable); ok && shows(it, label) {
 			tp.Tapped(&event.PointEvent{})
 			return
@@ -320,11 +320,11 @@ func TestDAGNodeMenuDelete(t *testing.T) {
 	p := newDAGPage(t)
 	m := p.openNodeMenu(t, "kpis")
 	tapMenuItem(t, m, "Delete")
-	if p.canvas.Graph.Nodes["kpis"] != nil {
+	if p.canvas.Graph().Nodes["kpis"] != nil {
 		t.Fatal("menu Delete left the node")
 	}
 	test.Tap(p.button(t, "Undo"))
-	if p.canvas.Graph.Nodes["kpis"] == nil {
+	if p.canvas.Graph().Nodes["kpis"] == nil {
 		t.Fatal("Undo did not bring the node back")
 	}
 }
@@ -336,14 +336,14 @@ func TestDAGNodeMenuRename(t *testing.T) {
 
 	// The dialog's entry has the old name and the focus.
 	entry, ok := p.w.Canvas().Focused().(*widget.Entry)
-	if !ok || entry.Text != "Aggregate" {
-		t.Fatalf("focused %T %q, want the name entry holding %q", p.w.Canvas().Focused(), entry.Text, "Aggregate")
+	if !ok || entry.Text() != "Aggregate" {
+		t.Fatalf("focused %T %q, want the name entry holding %q", p.w.Canvas().Focused(), entry.Text(), "Aggregate")
 	}
 	entry.SetText("")
 	p.typeInto(t, entry, "KPIs")
 	var rename *widget.Button
 	walkObjects(p.w.Canvas().Overlays().Top(), func(o core.CanvasObject) {
-		if b, ok := o.(*widget.Button); ok && b.Text == "Rename" {
+		if b, ok := o.(*widget.Button); ok && b.Text() == "Rename" {
 			rename = b
 		}
 	})
@@ -352,14 +352,14 @@ func TestDAGNodeMenuRename(t *testing.T) {
 	if got := p.label("kpis"); got != "KPIs" {
 		t.Fatalf("label %q after rename, want KPIs", got)
 	}
-	if got := p.field(t, "Name").(*widget.Entry).Text; got != "KPIs" {
+	if got := p.field(t, "Name").(*widget.Entry).Text(); got != "KPIs" {
 		t.Fatalf("panel Name %q after rename, want KPIs", got)
 	}
 	test.Tap(p.button(t, "Undo"))
 	if got := p.label("kpis"); got != "Aggregate" {
 		t.Fatalf("label %q after Undo, want Aggregate", got)
 	}
-	if got := p.field(t, "Name").(*widget.Entry).Text; got != "Aggregate" {
+	if got := p.field(t, "Name").(*widget.Entry).Text(); got != "Aggregate" {
 		t.Fatalf("panel Name %q after Undo, want Aggregate", got)
 	}
 }
@@ -383,7 +383,7 @@ func TestDAGNodeMenuRenameOnReturn(t *testing.T) {
 		t.Fatalf("label %q after Return, want KPIs", got)
 	}
 	walkObjects(p.w.Canvas().Overlays().Top(), func(o core.CanvasObject) {
-		if b, ok := o.(*widget.Button); ok && b.Text == "Rename" {
+		if b, ok := o.(*widget.Button); ok && b.Text() == "Rename" {
 			t.Fatal("the rename dialog is still open after Return")
 		}
 	})
@@ -399,7 +399,7 @@ func TestDAGNodeMenuRenameOnReturn(t *testing.T) {
 // 9a, belluikit/bellui#629).
 func TestDAGStatusFollowsRename(t *testing.T) {
 	p := newDAGPage(t)
-	n := p.canvas.Graph.Nodes["kpis"]
+	n := p.canvas.Graph().Nodes["kpis"]
 	statusFor := func(name string) string {
 		return fmt.Sprintf("%s: %d in, %d out", name, len(n.Inputs), len(n.Outputs))
 	}
@@ -425,9 +425,9 @@ func TestDAGStatusFollowsRename(t *testing.T) {
 
 func TestDAGMenuGatedByEditable(t *testing.T) {
 	p := newDAGPage(t)
-	p.canvas.Capabilities = dagwidget.Capabilities{}
+	p.canvas.SetCapabilities(dagwidget.Capabilities{})
 	tapMenuItem(t, p.openNodeMenu(t, "kpis"), "Delete")
-	if p.canvas.Graph.Nodes["kpis"] == nil {
+	if p.canvas.Graph().Nodes["kpis"] == nil {
 		t.Fatal("menu Delete removed a node on a read-only canvas")
 	}
 	tapMenuItem(t, p.openNodeMenu(t, "kpis"), "Rename…")
@@ -442,8 +442,8 @@ func TestDAGPanelRename(t *testing.T) {
 	p := newDAGPage(t)
 	p.canvas.SelectNode("dash")
 	name := p.field(t, "Name").(*widget.Entry)
-	if name.Text != "Dashboard" {
-		t.Fatalf("Name field %q, want Dashboard", name.Text)
+	if name.Text() != "Dashboard" {
+		t.Fatalf("Name field %q, want Dashboard", name.Text())
 	}
 	p.typeInto(t, name, " v2")
 	if !p.panelHasFocus(t) {
@@ -458,7 +458,7 @@ func TestDAGPanelRename(t *testing.T) {
 	if got := p.label("dash"); got != "Dashboard" {
 		t.Fatalf("label %q after undoing each keystroke, want Dashboard", got)
 	}
-	if got := p.field(t, "Name").(*widget.Entry).Text; got != "Dashboard" {
+	if got := p.field(t, "Name").(*widget.Entry).Text(); got != "Dashboard" {
 		t.Fatalf("panel Name %q after Undo, want Dashboard", got)
 	}
 }
@@ -469,8 +469,8 @@ func TestDAGPanelAttributes(t *testing.T) {
 	p := newDAGPage(t)
 	p.canvas.SelectNode("dash")
 	sched := p.field(t, "Schedule").(*widget.Entry)
-	if sched.Text != "daily at 06:00" {
-		t.Fatalf("Schedule field %q, want the default", sched.Text)
+	if sched.Text() != "daily at 06:00" {
+		t.Fatalf("Schedule field %q, want the default", sched.Text())
 	}
 	sched.SetText("")
 	p.typeInto(t, sched, "hourly")
@@ -480,7 +480,7 @@ func TestDAGPanelAttributes(t *testing.T) {
 	if got := p.prop(t, "dash", "schedule"); got != "hourly" {
 		t.Fatalf("schedule %q after typing %q", got, "hourly")
 	}
-	if got := p.field(t, "Schedule").(*widget.Entry).Text; got != "hourly" {
+	if got := p.field(t, "Schedule").(*widget.Entry).Text(); got != "hourly" {
 		t.Fatalf("panel shows %q after typing %q", got, "hourly")
 	}
 
@@ -518,15 +518,15 @@ func TestDAGPaletteTapFansOut(t *testing.T) {
 		t.Fatal("no Sink item in the palette")
 	}
 
-	before := len(p.canvas.Graph.Nodes)
+	before := len(p.canvas.Graph().Nodes)
 	for range 3 {
 		sinkItem.Tapped(&event.PointEvent{})
 	}
-	if got := len(p.canvas.Graph.Nodes); got != before+3 {
+	if got := len(p.canvas.Graph().Nodes); got != before+3 {
 		t.Fatalf("%d nodes after three taps, want %d", got, before+3)
 	}
 	seen := map[[2]float32]string{}
-	for id, n := range p.canvas.Graph.Nodes {
+	for id, n := range p.canvas.Graph().Nodes {
 		if other, dup := seen[n.Position]; dup {
 			t.Fatalf("nodes %s and %s share position %v", id, other, n.Position)
 		}
@@ -535,7 +535,7 @@ func TestDAGPaletteTapFansOut(t *testing.T) {
 	for range 3 {
 		test.Tap(p.button(t, "Undo"))
 	}
-	if got := len(p.canvas.Graph.Nodes); got != before {
+	if got := len(p.canvas.Graph().Nodes); got != before {
 		t.Fatalf("%d nodes after three undos, want %d", got, before)
 	}
 }
@@ -545,18 +545,18 @@ func TestDAGPaletteTapFansOut(t *testing.T) {
 func TestDAGPanelFollowsSelection(t *testing.T) {
 	p := newDAGPage(t)
 	p.canvas.SelectNode("dash")
-	if got := p.field(t, "Schedule").(*widget.Entry).Text; got != "daily at 06:00" {
+	if got := p.field(t, "Schedule").(*widget.Entry).Text(); got != "daily at 06:00" {
 		t.Fatalf("Schedule %q", got)
 	}
 	p.canvas.SelectNode("sessions")
-	if got := p.field(t, "Name").(*widget.Entry).Text; got != "Sessionize" {
+	if got := p.field(t, "Name").(*widget.Entry).Text(); got != "Sessionize" {
 		t.Fatalf("after selecting Sessionize the panel's Name field holds %q", got)
 	}
-	if got := p.field(t, "Batch size").(*widget.Entry).Text; got != "5000" {
+	if got := p.field(t, "Batch size").(*widget.Entry).Text(); got != "5000" {
 		t.Fatalf("after selecting Sessionize the panel's Batch size holds %q, want 5000", got)
 	}
 	p.canvas.SelectGroup("cleaning")
-	if got := p.field(t, "Label").(*widget.Entry).Text; got != "Cleaning" {
+	if got := p.field(t, "Label").(*widget.Entry).Text(); got != "Cleaning" {
 		t.Fatalf("after selecting the group the panel's Label holds %q", got)
 	}
 	p.canvas.ClearSelection()

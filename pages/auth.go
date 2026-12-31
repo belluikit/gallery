@@ -1,12 +1,12 @@
 package pages
 
 import (
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/auth"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/auth"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // ShowAuthDialog opens a dialog with branded sign-in buttons for all
@@ -23,16 +23,18 @@ func ShowAuthDialog(w bellui.Window) {
 	apple := widget.NewAuthButton("apple", "demo-client-id", onAuth)
 	github := widget.NewAuthButton("github", "demo-client-id", onAuth)
 	okta := widget.NewAuthButton("okta", "demo-client-id", onAuth)
-	okta.Issuer = "https://dev-example.okta.com"
+	okta.SetIssuer("https://dev-example.okta.com")
 
 	custom := widget.NewAuthButton("custom", "demo-client-id", onAuth)
-	custom.Text = "Sign in with Corporate SSO"
-	custom.Issuer = "https://auth.example.com"
+	custom.SetText("Sign in with Corporate SSO")
+	custom.SetIssuer("https://auth.example.com")
 
 	var dialog *widget.PopUp
-	closeBtn := &widget.Button{Text: "Cancel", Style: widget.ButtonStyleText, OnTapped: func() {
+	closeBtn := bellui.With(widget.NewButton("Cancel", func() {
 		dialog.Hide()
-	}}
+	}), func(b *widget.Button) {
+		b.SetStyle(widget.ButtonStyleText)
+	})
 
 	content := container.NewVBox(
 		widget.NewLabel("Choose a sign-in provider:"),
@@ -61,13 +63,13 @@ func AuthPage(w bellui.Window) core.CanvasObject {
 	btn := widget.NewButton("Open Auth Dialog", func() {
 		ShowAuthDialog(w)
 	})
-	btn.Style = widget.ButtonStyleFilled
+	btn.SetStyle(widget.ButtonStyleFilled)
 
 	card := widget.NewCard("Authentication", "OIDC/OAuth sign-in with branded provider buttons", container.NewVBox(
 		widget.NewLabel("Choose Account in the top bar, or:"),
 		btn,
 	))
-	card.Style = widget.CardStyleOutlined
+	card.SetStyle(widget.CardStyleOutlined)
 
 	return container.NewVBox(card)
 }

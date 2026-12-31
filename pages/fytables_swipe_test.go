@@ -4,11 +4,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
-	"github.com/belluikit/bellui/x/tables"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
+	"github.com/belluikit/bellui/x/tables/v2"
 )
 
 // swipeTabParts finds the Swipe tab's grid, its "Last action" line and its
@@ -24,15 +24,15 @@ func swipeTabParts(t *testing.T, tab core.CanvasObject) (*tables.DataGrid, *widg
 		case *tables.DataGrid:
 			grid = w
 		case *widget.Label:
-			if strings.HasPrefix(w.Text, "Last action:") {
+			if strings.HasPrefix(w.Text(), "Last action:") {
 				status = w
 			}
 		case *widget.Button:
-			if w.Text == "Restore inbox" {
+			if w.Text() == "Restore inbox" {
 				restore = w
 			}
 		case *bellui.Container:
-			for _, c := range w.Objects {
+			for _, c := range w.Objects() {
 				walk(c)
 			}
 		}
@@ -76,8 +76,8 @@ func TestSwipeTab(t *testing.T) {
 	}
 
 	grid.PerformAccessibleRowAction(0, names["Reply"])
-	if want := "Last action: reply to Ana Costa."; status.Text != want {
-		t.Errorf("after Reply: %q, want %q", status.Text, want)
+	if want := "Last action: reply to Ana Costa."; status.Text() != want {
+		t.Errorf("after Reply: %q, want %q", status.Text(), want)
 	}
 
 	grid.PerformAccessibleRowAction(0, names["Mark read"])
@@ -94,8 +94,8 @@ func TestSwipeTab(t *testing.T) {
 	if rows() != start-1 {
 		t.Fatalf("after Delete the inbox shows %d rows, want %d", rows(), start-1)
 	}
-	if want := `Last action: deleted "Lunch on Friday?".`; status.Text != want {
-		t.Errorf("after Delete: %q, want %q", status.Text, want)
+	if want := `Last action: deleted "Lunch on Friday?".`; status.Text() != want {
+		t.Errorf("after Delete: %q, want %q", status.Text(), want)
 	}
 
 	test.Tap(restore)

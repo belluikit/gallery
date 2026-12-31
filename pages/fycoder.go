@@ -7,14 +7,14 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/layout"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/layout"
+	"github.com/belluikit/bellui/v2/widget"
 
-	xeditor "github.com/belluikit/bellui/x/editor"
-	"github.com/belluikit/bellui/x/editor/highlight/starlark"
+	xeditor "github.com/belluikit/bellui/x/editor/v2"
+	"github.com/belluikit/bellui/x/editor/v2/highlight/starlark"
 )
 
 const fycoderSampleCode = `# Strategy: momentum_scalper
@@ -314,9 +314,9 @@ func bigFycoderFile(n int) string {
 func FycoderPage(_ bellui.Window) core.CanvasObject {
 	// Status bar.
 	cursorLabel := widget.NewLabel("Ln 1, Col 1")
-	cursorLabel.TextStyle = bellui.TextStyle{Monospace: true}
+	cursorLabel.SetTextStyle(bellui.TextStyle{Monospace: true})
 	breakpointLabel := widget.NewLabel("0 breakpoints")
-	breakpointLabel.TextStyle = bellui.TextStyle{Monospace: true}
+	breakpointLabel.SetTextStyle(bellui.TextStyle{Monospace: true})
 	statusLabel := widget.NewLabel("Ready")
 
 	// Breakpoint gutter with status update.
@@ -330,11 +330,12 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 	})
 
 	// Current line decorator — highlights the cursor's row.
-	currentLine := xeditor.NewCurrentLineDecorator(0)
+	// It starts on line 1, where the caret is: OnCursorChanged tells of moves.
+	currentLine := xeditor.NewCurrentLineDecorator(1)
 
 	// Editor.
 	editor := xeditor.NewEditor()
-	editor.Highlighter = newFycoderHighlighter()
+	editor.SetHighlighter(newFycoderHighlighter())
 	// Composite gutter: line numbers, Phase 5 fold chevrons, Phase 3 diagnostic
 	// markers and breakpoints. The order here is NOT the rendered order — since
 	// bellui v1.0.0-rc.3 the composite arranges providers by the column each one
@@ -342,24 +343,24 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 	// [diagnostics, breakpoints][line numbers][fold], keeping the numbers beside
 	// the code. Column-aware tap routing (#95) keeps the interactive columns from
 	// interfering — a tap folds, reveals, or toggles, never several at once.
-	editor.Gutter = xeditor.NewCompositeGutter(
+	editor.SetGutter(xeditor.NewCompositeGutter(
 		xeditor.NewLineNumberGutter(),
 		editor.FoldGutter(),
 		editor.DiagnosticGutter(),
 		bpGutter,
-	)
+	))
 	// Row-level search highlight (gallery#47): the rows that contain the text
 	// typed in the toolbar's field get a background. The find bar (Cmd+F)
 	// highlights the matches themselves; this marks whole rows.
 	markedRows := xeditor.NewSearchHighlightDecorator()
-	editor.Decorators = []xeditor.RowDecorator{currentLine, markedRows}
+	editor.SetDecorators([]xeditor.RowDecorator{currentLine, markedRows})
 
 	// Phase 3 diagnostics: squiggles + severity-shaped gutter markers + hover.
 	// Click a marker to reveal its diagnostic; repeated clicks cycle a line's
 	// diagnostics (#57, #97, #99).
 	editor.SetDiagnostics(fycoderDiagnostics())
 	editor.SetDiagnosticClickToReveal(true)
-	editor.DiagnosticGutter().CycleOnTap = true
+	editor.DiagnosticGutter().SetCycleOnTap(true)
 
 	// Phase 2 floating surfaces: completion, hover, and signature help.
 	editor.SetCompletionProvider(&xeditor.WordListCompletionProvider{
@@ -381,7 +382,7 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 		Navigable: map[string]bool{"evaluate": true, "calc_kelly": true},
 		Text:      editor.Text,
 	})
-	editor.OnRequestNavigation(func(row, col int) {
+	editor.SetOnRequestNavigation(func(row, col int) {
 		word := wordAtPos(editor.Text(), row, col)
 		if word == "" {
 			return
@@ -398,35 +399,35 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 		statusLabel.SetText(word + ": builtin (no local definition)")
 	})
 
-	editor.OnCursorChanged = func(row, col int) {
+	editor.SetOnCursorChanged(func(row, col int) {
 		cursorLabel.SetText(fmt.Sprintf("Ln %d, Col %d", row+1, col+1))
-		currentLine.Row = row + 1
+		currentLine.SetRow(row + 1)
 		editor.RefreshDecorators()
-	}
+	})
 
 	cleanText := fycoderSampleCode
 
-	editor.OnSave = func() {
+	editor.SetOnSave(func() {
 		cleanText = editor.Text()
 		statusLabel.SetText("Saved (demo — no actual file written)")
-	}
+	})
 
 	markEntry := widget.NewEntry()
 	markEntry.SetPlaceHolder("Mark rows containing…")
 	markCount := widget.NewLabel("")
 	markRows := func() {
 		rows := map[int]bool{}
-		if q := markEntry.Text; q != "" {
+		if q := markEntry.Text(); q != "" {
 			for i, line := range strings.Split(editor.Text(), "\n") {
 				if strings.Contains(line, q) {
 					rows[i+1] = true // the decorator's lines are 1-based
 				}
 			}
 		}
-		markedRows.Rows = rows
+		markedRows.SetRows(rows)
 		editor.RefreshDecorators()
 		switch {
-		case markEntry.Text == "":
+		case markEntry.Text() == "":
 			markCount.SetText("")
 		case len(rows) == 1:
 			markCount.SetText("1 row")
@@ -434,16 +435,16 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 			markCount.SetText(fmt.Sprintf("%d rows", len(rows)))
 		}
 	}
-	markEntry.OnChanged = func(string) { markRows() }
+	markEntry.SetOnChanged(func(string) { markRows() })
 
-	editor.OnChanged = func(s string) {
+	editor.SetOnChanged(func(s string) {
 		markRows()
 		if s == cleanText {
 			statusLabel.SetText("Ready")
 		} else {
 			statusLabel.SetText("Modified")
 		}
-	}
+	})
 
 	editor.SetText(fycoderSampleCode)
 
@@ -522,8 +523,8 @@ func FycoderPage(_ bellui.Window) core.CanvasObject {
 		"Ctrl+Space: Complete  |  Hover or Ctrl+K Ctrl+I: Docs  |  Ctrl+Shift+Space: Signature (Alt+↑/↓ overloads)  |  Cmd/Ctrl+Click: Go to def\n" +
 			"Cmd+F: Find  |  Cmd+S: Save  |  Click a gutter chevron: Fold  |  Click marker: Reveal diagnostic  |  Gray box = redacted secret",
 	)
-	helpLabel.TextStyle = bellui.TextStyle{Monospace: true}
-	helpLabel.Importance = widget.LowImportance
+	helpLabel.SetTextStyle(bellui.TextStyle{Monospace: true})
+	helpLabel.SetImportance(widget.LowImportance)
 
 	content := container.NewBorder(
 		container.NewVBox(toolbar, helpLabel), // top

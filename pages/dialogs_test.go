@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/event"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/event"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -28,7 +28,7 @@ func TestMoreDialogs(t *testing.T) {
 	button := func(root core.CanvasObject, text string) *widget.Button {
 		var b *widget.Button
 		walk(root, func(o core.CanvasObject) {
-			if v, ok := o.(*widget.Button); ok && v.Text == text {
+			if v, ok := o.(*widget.Button); ok && v.Text() == text {
 				b = v
 			}
 		})
@@ -39,7 +39,7 @@ func TestMoreDialogs(t *testing.T) {
 	}
 	var status *widget.Label
 	walk(page, func(o core.CanvasObject) {
-		if l, ok := o.(*widget.Label); ok && l.Text == "Nothing chosen yet" {
+		if l, ok := o.(*widget.Label); ok && l.Text() == "Nothing chosen yet" {
 			status = l
 		}
 	})
@@ -66,8 +66,8 @@ func TestMoreDialogs(t *testing.T) {
 		t.Fatal("the colour picker shows no swatch to tap")
 	}
 	swatch.Tapped(&event.PointEvent{})
-	if !strings.HasPrefix(status.Text, "Colour: #") {
-		t.Errorf("after a swatch was tapped the status says %q", status.Text)
+	if !strings.HasPrefix(status.Text(), "Colour: #") {
+		t.Errorf("after a swatch was tapped the status says %q", status.Text())
 	}
 	if open() {
 		t.Error("the colour picker stays open after a colour was chosen")
@@ -90,7 +90,7 @@ func TestMoreDialogs(t *testing.T) {
 	test.Tap(button(page, "Custom"))
 	shown := false
 	walk(top(), func(o core.CanvasObject) {
-		if l, ok := o.(*widget.Label); ok && l.Text == "Lake at dawn.jpg" {
+		if l, ok := o.(*widget.Label); ok && l.Text() == "Lake at dawn.jpg" {
 			shown = true
 		}
 	})
@@ -115,15 +115,15 @@ func TestMoreDialogs(t *testing.T) {
 	}
 	name.SetText("Misty lake")
 	test.Tap(button(top(), "Rename"))
-	if status.Text != "Renamed to Misty lake" {
-		t.Errorf("after Rename the status says %q", status.Text)
+	if status.Text() != "Renamed to Misty lake" {
+		t.Errorf("after Rename the status says %q", status.Text())
 	}
 
 	// Custom without buttons: a choice in the content closes it.
 	test.Tap(button(page, "Custom, No Buttons"))
 	test.Tap(button(top(), "Link"))
-	if status.Text != "Shared by link" {
-		t.Errorf("after Link the status says %q", status.Text)
+	if status.Text() != "Shared by link" {
+		t.Errorf("after Link the status says %q", status.Text())
 	}
 	if open() {
 		t.Error("choosing Link leaves the dialog open")
@@ -149,14 +149,14 @@ func TestSizedAndUntitledDialogs(t *testing.T) {
 		walk(page, func(o core.CanvasObject) {
 			switch v := o.(type) {
 			case *widget.Button:
-				switch v.Text {
+				switch v.Text() {
 				case "Sized Dialog":
 					sized = v
 				case "Dialog Without a Title":
 					untitled = v
 				}
 			case *widget.Label:
-				if v.Text == "Nothing chosen yet" {
+				if v.Text() == "Nothing chosen yet" {
 					status = v
 				}
 			}
@@ -170,12 +170,12 @@ func TestSizedAndUntitledDialogs(t *testing.T) {
 		if !ok {
 			t.Fatalf("%v-wide window: Sized Dialog shows %T, not a pop-up", window, w.Canvas().Overlays().Top())
 		}
-		if got := pop.Content.Size().Width; got < want-1 || got > want+1 {
+		if got := pop.Content().Size().Width; got < want-1 || got > want+1 {
 			t.Errorf("%v-wide window: the sized dialog is %v wide, want %v", window, got, want)
 		}
 		var closeButton *widget.Button
 		walk(pop, func(o core.CanvasObject) {
-			if b, ok := o.(*widget.Button); ok && b.Text == "Close" {
+			if b, ok := o.(*widget.Button); ok && b.Text() == "Close" {
 				closeButton = b
 			}
 		})
@@ -187,7 +187,7 @@ func TestSizedAndUntitledDialogs(t *testing.T) {
 		test.Tap(untitled)
 		var del *widget.Button
 		walk(w.Canvas().Overlays().Top(), func(o core.CanvasObject) {
-			if b, ok := o.(*widget.Button); ok && b.Text == "Delete" {
+			if b, ok := o.(*widget.Button); ok && b.Text() == "Delete" {
 				del = b
 			}
 		})
@@ -195,8 +195,8 @@ func TestSizedAndUntitledDialogs(t *testing.T) {
 			t.Fatal("the untitled dialog has no Delete button")
 		}
 		test.Tap(del)
-		if status.Text != "Photo deleted" {
-			t.Errorf("after Delete the status says %q", status.Text)
+		if status.Text() != "Photo deleted" {
+			t.Errorf("after Delete the status says %q", status.Text())
 		}
 	}
 }

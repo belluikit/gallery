@@ -1,11 +1,11 @@
 package pages
 
 import (
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // ContainmentPage shows Cards, Carousel, Bottom/Side Sheets, Dividers.
@@ -13,9 +13,9 @@ func ContainmentPage(w bellui.Window) core.CanvasObject {
 	// --- Cards ---
 	elevated := widget.NewCard("Elevated Card", "Shadow + surface fill", widget.NewLabel("CardStyleElevated (default)"))
 	filled := widget.NewCard("Filled Card", "No shadow, filled surface", widget.NewLabel("CardStyleFilled"))
-	filled.Style = widget.CardStyleFilled
+	filled.SetStyle(widget.CardStyleFilled)
 	outlined := widget.NewCard("Outlined Card", "Border, no shadow", widget.NewLabel("CardStyleOutlined"))
-	outlined.Style = widget.CardStyleOutlined
+	outlined.SetStyle(widget.CardStyleOutlined)
 
 	// On a phone the page stacks: the card styles in one column, and the
 	// TreeView above the cards instead of beside them. Side by side the
@@ -29,7 +29,7 @@ func ContainmentPage(w bellui.Window) core.CanvasObject {
 		styleColumns,
 		elevated, filled, outlined,
 	))
-	cardsCard.Style = widget.CardStyleOutlined
+	cardsCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Carousel ---
 	items := []core.CanvasObject{
@@ -39,7 +39,7 @@ func ContainmentPage(w bellui.Window) core.CanvasObject {
 	}
 	carousel := widget.NewCarousel(items...)
 	carouselCard := widget.NewCard("Carousel", "Swipeable showcase", carousel)
-	carouselCard.Style = widget.CardStyleOutlined
+	carouselCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Bottom Sheet ---
 	bottomSheetCard := widget.NewCard("Bottom Sheet", "Content from bottom", container.NewVBox(
@@ -50,11 +50,11 @@ func ContainmentPage(w bellui.Window) core.CanvasObject {
 				widget.NewLabel("Add your content here"),
 				widget.NewButton("Close", func() { sheet.Hide() }),
 			)
-			sheet.Content = content
-			sheet.Show(w.Canvas())
+			sheet.SetContent(content)
+			sheet.ShowOn(w.Canvas())
 		}),
 	))
-	bottomSheetCard.Style = widget.CardStyleOutlined
+	bottomSheetCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Side Sheet ---
 	sideSheetCard := widget.NewCard("Side Sheet", "Panel from right", container.NewVBox(
@@ -66,7 +66,7 @@ func ContainmentPage(w bellui.Window) core.CanvasObject {
 			widget.ShowSideSheet(content, w.Canvas())
 		}),
 	))
-	sideSheetCard.Style = widget.CardStyleOutlined
+	sideSheetCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Divider ---
 	dividerCard := widget.NewCard("Divider", "Visual separator", container.NewVBox(
@@ -74,7 +74,7 @@ func ContainmentPage(w bellui.Window) core.CanvasObject {
 		widget.NewSeparator(),
 		widget.NewLabel("Content below"),
 	))
-	dividerCard.Style = widget.CardStyleOutlined
+	dividerCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Lists ---
 	data := []string{"Inbox", "Starred", "Sent", "Drafts", "Trash"}
@@ -93,13 +93,13 @@ func ContainmentPage(w bellui.Window) core.CanvasObject {
 	rows := float32(len(data))
 	listCard := widget.NewCard("Lists", "Scrollable item list",
 		pageMinSize(0, rows*(rowHeight+padding)-padding, list))
-	listCard.Style = widget.CardStyleOutlined
+	listCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- TreeView (left rail) ---
 	tv := newDemoTreeView()
 	treeTitle := widget.NewLabelWithStyle("TreeView", bellui.TextAlignLeading, bellui.TextStyle{Bold: true})
 	treeSub := widget.NewLabel("Drag reorder · rename · delete")
-	treeSub.Wrapping = bellui.TextWrapWord
+	treeSub.SetWrapping(bellui.TextWrapWord)
 	treeHeader := container.NewVBox(treeTitle, treeSub, widget.NewSeparator())
 	treeRail := container.NewBorder(treeHeader, nil, nil, nil, tv)
 
@@ -116,11 +116,11 @@ func ContainmentPage(w bellui.Window) core.CanvasObject {
 
 func newDemoTreeView() *widget.TreeView {
 	tv := widget.NewTreeView()
-	tv.AllowReorder = true
-	tv.AllowReparent = true
-	tv.AllowRename = true
-	tv.AllowDelete = true
-	tv.ShowGuideLines = true
+	tv.SetAllowReorder(true)
+	tv.SetAllowReparent(true)
+	tv.SetAllowRename(true)
+	tv.SetAllowDelete(true)
+	tv.SetShowGuideLines(true)
 
 	_ = tv.AddNode("", widget.TreeViewNode{ID: "src", Text: "src", Icon: theme.FolderIcon()})
 	_ = tv.AddNode("src", widget.TreeViewNode{ID: "main.go", Text: "main.go", Icon: theme.DocumentIcon()})

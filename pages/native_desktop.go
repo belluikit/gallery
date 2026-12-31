@@ -2,7 +2,7 @@
 
 package pages
 
-import "github.com/belluikit/bellui/theme"
+import "github.com/belluikit/bellui/v2/theme"
 
 // NativePages returns the gallery destinations that only build for the
 // desktop. Clair and the Code Assistant keep their knowledge base in bleve,

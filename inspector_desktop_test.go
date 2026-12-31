@@ -5,8 +5,8 @@ package main
 import (
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/test"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/test"
 )
 
 // The Developer menu's Widget Inspector item opens bellui's inspector in a

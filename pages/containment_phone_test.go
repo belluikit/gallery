@@ -5,13 +5,13 @@ package pages_test
 import (
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -25,7 +25,7 @@ func findObject(o core.CanvasObject, match func(core.CanvasObject) bool) core.Ca
 	var children []core.CanvasObject
 	switch v := o.(type) {
 	case *bellui.Container:
-		children = v.Objects
+		children = v.Objects()
 	case core.Widget:
 		children = test.WidgetRenderer(v).Objects()
 	}
@@ -40,7 +40,7 @@ func findObject(o core.CanvasObject, match func(core.CanvasObject) bool) core.Ca
 func cardTitled(title string) func(core.CanvasObject) bool {
 	return func(o core.CanvasObject) bool {
 		c, ok := o.(*widget.Card)
-		return ok && c.Title == title
+		return ok && c.Title() == title
 	}
 }
 
@@ -62,7 +62,7 @@ func TestContainmentDesktopLayout(t *testing.T) {
 	if _, ok := page.(*container.Split); !ok {
 		t.Fatalf("desktop Containment page is a %T, want the TreeView rail in a *container.Split", page)
 	}
-	styles := findObject(page, cardTitled("Cards")).(*widget.Card).Content
+	styles := findObject(page, cardTitled("Cards")).(*widget.Card).Content()
 	elevated := findObject(styles, cardTitled("Elevated Card"))
 	if got, want := styles.MinSize().Width, 3*elevated.MinSize().Width; got < want {
 		t.Errorf("card styles need %.0f dp, less than three side by side (%.0f)", got, want)

@@ -5,10 +5,10 @@ package pages_test
 import (
 	"testing"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/test"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/test"
 
 	"github.com/belluikit/gallery/pages"
 )
@@ -40,6 +40,7 @@ func TestComponentPagesConstruct(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			a := test.NewApp()
 			defer a.Quit()
+			defer pages.LeavePage()
 
 			// Pages like File Tree finish loading through bellui.Do, which
 			// the test driver runs under its lock. Building the page inside

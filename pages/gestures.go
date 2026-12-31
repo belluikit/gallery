@@ -3,13 +3,13 @@ package pages
 import (
 	"fmt"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/geo"
-	"github.com/belluikit/bellui/layout"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/geo"
+	"github.com/belluikit/bellui/v2/layout"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 )
 
 // GesturesPage shows SwipeArea (a card swiped away, and a plain swipe
@@ -25,23 +25,22 @@ func GesturesPage(w bellui.Window) core.CanvasObject {
 	}
 	cardStatus := widget.NewLabel("Not swiped yet")
 	swipeCard := widget.NewSwipeArea(makeCard(), nil)
-	swipeCard.Follow = true
+	swipeCard.SetFollow(true)
 	// Down follows the finger over the widgets below the card, which since
 	// bellui v1.9.0 no longer cover it.
-	swipeCard.Directions = map[widget.SwipeDirection]widget.SwipeCardMode{
+	swipeCard.SetDirections(map[widget.SwipeDirection]widget.SwipeCardMode{
 		widget.SwipeDown: widget.SwipeStay,   // springs back, still reported
 		widget.SwipeUp:   widget.SwipeIgnore, // does not move at all
-	}
-	swipeCard.OnSwiped = func(d widget.SwipeDirection) {
+	})
+	swipeCard.SetOnSwiped(func(d widget.SwipeDirection) {
 		if d == widget.SwipeDown {
 			cardStatus.SetText(fmt.Sprintf("Card %d: swiped down, and it sprang back", cardNo))
 			return
 		}
 		cardStatus.SetText(fmt.Sprintf("Card %d: thrown %s", cardNo, d))
 		cardNo++
-		swipeCard.Content = makeCard()
-		swipeCard.Refresh()
-	}
+		swipeCard.SetContent(makeCard())
+	})
 
 	// --- Plain swipe detector ---
 	areaStatus := widget.NewLabel("Swipe across the box")
@@ -57,7 +56,7 @@ func GesturesPage(w bellui.Window) core.CanvasObject {
 		note("Without Follow the area stays put and only reports the swipe."),
 		plainBoxRow, areaStatus,
 	))
-	swipeSection.Style = widget.CardStyleOutlined
+	swipeSection.SetStyle(widget.CardStyleOutlined)
 
 	// --- Context menu ---
 	menuStatus := widget.NewLabel("Nothing chosen")
@@ -75,7 +74,7 @@ func GesturesPage(w bellui.Window) core.CanvasObject {
 		note("Right-click the file (a secondary tap). Other taps go to the content as usual."),
 		container.NewHBox(withMenu), menuStatus,
 	))
-	menuCard.Style = widget.CardStyleOutlined
+	menuCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- FAB menu ---
 	fabStatus := widget.NewLabel("Nothing created")
@@ -102,7 +101,7 @@ func GesturesPage(w bellui.Window) core.CanvasObject {
 		note("The button opens its actions beside it; pick one, or tap the button again to close them."),
 		container.NewHBox(fabStatus, layout.NewSpacer(), fab),
 	))
-	fabCard.Style = widget.CardStyleOutlined
+	fabCard.SetStyle(widget.CardStyleOutlined)
 
 	// --- Press state on a widget of your own ---
 	presses := 0
@@ -119,7 +118,7 @@ func GesturesPage(w bellui.Window) core.CanvasObject {
 		note("This tile isn't a bellui widget: it embeds widget.PressTarget, which gives it the ripple, timing and colours of bellui's own. Press and hold to see it spread; drag off to cancel."),
 		container.NewGridWrap(geo.NewSize(160, tile.MinSize().Height), tile), pressStatus,
 	))
-	pressCard.Style = widget.CardStyleOutlined
+	pressCard.SetStyle(widget.CardStyleOutlined)
 
 	disable := widget.NewCheck("Disable the swipe areas, the FAB and the tile", func(on bool) {
 		for _, d := range []core.Disableable{swipeCard, plain, fab, tile} {

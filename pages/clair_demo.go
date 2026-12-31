@@ -11,11 +11,11 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/belluikit/bellui"
-	"github.com/belluikit/bellui/container"
-	"github.com/belluikit/bellui/core"
-	"github.com/belluikit/bellui/theme"
-	"github.com/belluikit/bellui/widget"
+	"github.com/belluikit/bellui/v2"
+	"github.com/belluikit/bellui/v2/container"
+	"github.com/belluikit/bellui/v2/core"
+	"github.com/belluikit/bellui/v2/theme"
+	"github.com/belluikit/bellui/v2/widget"
 
 	"github.com/belluikit/clair/assistant"
 	"github.com/belluikit/clair/kb"
@@ -41,7 +41,7 @@ func getClairAssistant() (*assistant.Assistant, error) {
 		if err != nil {
 			// Build a new one.
 			b := builder.New()
-			p := goparser.New("github.com/belluikit/bellui")
+			p := goparser.New("github.com/belluikit/bellui/v2")
 
 			// Find the Bellui widget source directory relative to the GOPATH.
 			// For this demo, we use a known path.
@@ -111,20 +111,20 @@ func ClairPage(_ bellui.Window) core.CanvasObject {
 	if err != nil {
 		errCard := widget.NewCard("Clair", "Knowledge Base Error",
 			widget.NewLabel(fmt.Sprintf("Failed to initialize: %v", err)))
-		errCard.Style = widget.CardStyleOutlined
+		errCard.SetStyle(widget.CardStyleOutlined)
 		return container.NewVBox(errCard)
 	}
 
 	// Search input.
 	searchEntry := widget.NewEntry()
-	searchEntry.PlaceHolder = "Search Bellui API (e.g. \"button\", \"list widget\", \"text input\")"
+	searchEntry.SetPlaceHolder("Search Bellui API (e.g. \"button\", \"list widget\", \"text input\")")
 
 	// Results display.
 	resultItems := []core.CanvasObject{}
 	resultsBox := container.NewVBox(resultItems...)
 
 	statusLabel := widget.NewLabel("Type a query and press Enter to search.")
-	statusLabel.TextStyle = bellui.TextStyle{Italic: true}
+	statusLabel.SetTextStyle(bellui.TextStyle{Italic: true})
 
 	doSearch := func(query string) {
 		if query == "" {
@@ -139,16 +139,16 @@ func ClairPage(_ bellui.Window) core.CanvasObject {
 
 		statusLabel.SetText(fmt.Sprintf("Found %d results for %q", len(results), query))
 
-		resultsBox.Objects = nil
+		found := make([]core.CanvasObject, 0, len(results))
 		for _, r := range results {
 			r := r // capture
 
 			// Build result card content.
 			kindLabel := widget.NewLabel(r.Kind.String())
-			kindLabel.TextStyle = bellui.TextStyle{Bold: true}
+			kindLabel.SetTextStyle(bellui.TextStyle{Bold: true})
 
 			idLabel := widget.NewLabel(r.ID)
-			idLabel.TextStyle = bellui.TextStyle{Bold: true}
+			idLabel.SetTextStyle(bellui.TextStyle{Bold: true})
 
 			header := container.NewHBox(idLabel, kindLabel)
 
@@ -157,8 +157,8 @@ func ClairPage(_ bellui.Window) core.CanvasObject {
 
 			if r.Signature != "" {
 				sig := widget.NewLabel(r.Signature)
-				sig.TextStyle = bellui.TextStyle{Monospace: true}
-				sig.Wrapping = bellui.TextWrapWord
+				sig.SetTextStyle(bellui.TextStyle{Monospace: true})
+				sig.SetWrapping(bellui.TextWrapWord)
 				lines = append(lines, sig)
 			}
 
@@ -168,38 +168,36 @@ func ClairPage(_ bellui.Window) core.CanvasObject {
 					doc = doc[:197] + "..."
 				}
 				docLabel := widget.NewLabel(doc)
-				docLabel.Wrapping = bellui.TextWrapWord
+				docLabel.SetWrapping(bellui.TextWrapWord)
 				lines = append(lines, docLabel)
 			}
 
 			scoreLabel := widget.NewLabel(fmt.Sprintf("Score: %.2f  |  %s", r.Score, r.Tier))
-			scoreLabel.TextStyle = bellui.TextStyle{Italic: true}
+			scoreLabel.SetTextStyle(bellui.TextStyle{Italic: true})
 			lines = append(lines, scoreLabel)
 
 			card := widget.NewCard("", "", container.NewVBox(lines...))
-			card.Style = widget.CardStyleOutlined
-			resultsBox.Objects = append(resultsBox.Objects, card)
+			card.SetStyle(widget.CardStyleOutlined)
+			found = append(found, card)
 		}
 
 		if len(results) == 0 {
 			noResults := widget.NewLabel("No results found.")
-			noResults.Alignment = bellui.TextAlignCenter
-			resultsBox.Objects = append(resultsBox.Objects, noResults)
+			noResults.SetAlignment(bellui.TextAlignCenter)
+			found = append(found, noResults)
 		}
 
-		resultsBox.Refresh()
+		resultsBox.SetObjects(found...)
 	}
 
-	searchEntry.OnSubmitted = doSearch
+	searchEntry.SetOnSubmitted(doSearch)
 
-	searchBtn := &widget.Button{
-		Text:  "Search",
-		Icon:  theme.SearchIcon(),
-		Style: widget.ButtonStyleFilled,
-		OnTapped: func() {
-			doSearch(searchEntry.Text)
-		},
-	}
+	searchBtn := bellui.With(widget.NewButton("Search", func() {
+		doSearch(searchEntry.Text())
+	}), func(b *widget.Button) {
+		b.SetIcon(theme.SearchIcon())
+		b.SetStyle(widget.ButtonStyleFilled)
+	})
 
 	searchRow := container.NewBorder(nil, nil, nil, searchBtn, searchEntry)
 
@@ -211,7 +209,7 @@ func ClairPage(_ bellui.Window) core.CanvasObject {
 			searchRow,
 			statusLabel,
 		))
-	infoCard.Style = widget.CardStyleOutlined
+	infoCard.SetStyle(widget.CardStyleOutlined)
 
 	return container.NewVBox(infoCard, resultsBox)
 }
